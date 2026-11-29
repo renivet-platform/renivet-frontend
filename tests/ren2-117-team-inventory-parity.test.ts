@@ -10,8 +10,9 @@ test("Team has responsive person-role-status-action rows and owner guard",()=>{
  assert.match(team,/team-v2/);
  assert.match(teamCss,/@media/);
 });
-test("Inventory preserves authorization/gate errors and real backend balance filters",()=>{
- assert.match(inventory,/RENIVET_INVENTORY_API_ENABLED=true/);
+test("Inventory preserves authorization and returns clear recovery copy for unavailable data",()=>{
+ assert.match(inventory,/Inventory records could not be loaded\. No stock has been changed\. Try again later/);
+ assert.doesNotMatch(inventory,/RENIVET_INVENTORY_API_ENABLED|reviewed stock migrations|security and inventory acceptance checks/);
  assert.match(inventory,/visibleBalances = balances\.filter/);
  assert.match(inventory,/availableToSell === 0/);
  assert.match(inventory,/selectedLocation === "all"/);
