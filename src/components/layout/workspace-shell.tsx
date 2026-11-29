@@ -42,6 +42,7 @@ export function WorkspaceShell({ role, children }: { role: "seller" | "admin"; c
   const router = useRouter();
   const [session, setSession] = useState<CurrentSession | null>(null);
   const [sessionState, setSessionState] = useState<"checking" | "active" | "expired" | "unavailable">("checking");
+  const [sessionRetry, setSessionRetry] = useState(0);
   const [signOutBusy, setSignOutBusy] = useState(false);
   const [signOutError, setSignOutError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -119,7 +120,7 @@ export function WorkspaceShell({ role, children }: { role: "seller" | "admin"; c
       setSessionState(error instanceof AuthApiError && error.status === 401 ? "expired" : "unavailable");
     });
     return () => { live = false; };
-  }, [role, router, pathname, publicApplicationRoute]);
+  }, [role, router, pathname, publicApplicationRoute, sessionRetry]);
 
   async function signOut() {
     if (!session || signOutBusy) return;
@@ -155,7 +156,7 @@ export function WorkspaceShell({ role, children }: { role: "seller" | "admin"; c
       <Link className={styles.brand} href={home?.href ?? "/"} onClick={() => setMenuOpen(false)}>
         <span className={styles.wordmark}>RENIVET</span><span className={styles.brandDescriptor}>{role === "seller" ? "Brand workspace" : "Renivet operations"}</span>
       </Link>
-      {role === "seller" ? <div className={styles.brandSwitch}><span className={styles.brandMark} aria-hidden="true">{brandName.charAt(0).toUpperCase()}</span><span className={styles.brandIdentity}><strong>{brandName}</strong><Link href="/brands" onClick={() => setMenuOpen(false)}>Choose an authorized brand</Link></span></div> : <div className={styles.signedInNote}><strong>{sessionState === "active" ? signedInName : sessionState === "checking" ? "Checking your account…" : sessionState === "expired" ? "Session expired" : "Connection unavailable"}</strong><span>{session?.profile?.email ?? (sessionState === "checking" ? "Loading staff account" : sessionState === "expired" ? "Sign in required" : "No account state displayed")}</span></div>}
+      {role === "seller" ? <div className={styles.brandSwitch}><span className={styles.brandMark} aria-hidden="true">{brandName.charAt(0).toUpperCase()}</span><span className={styles.brandIdentity}><strong>{brandName}</strong><Link href="/brands" onClick={() => setMenuOpen(false)}>Choose an authorized brand</Link></span></div> : <div className={styles.signedInNote}><strong>{sessionState === "active" ? signedInName : sessionState === "checking" ? "Checking your account…" : sessionState === "expired" ? "Session expired" : "Account unavailable"}</strong><span>{session?.profile?.email ?? (sessionState === "checking" ? "Loading staff account" : sessionState === "expired" ? "Sign in required" : "Please try again or sign in")}</span></div>}
       <nav className={styles.nav}>
         {home && <NavigationLink item={home} onNavigate={() => setMenuOpen(false)} />}
         {grouped.map((section) => <section className={styles.navSection} key={section.group} aria-label={section.label}>
@@ -186,7 +187,7 @@ export function WorkspaceShell({ role, children }: { role: "seller" | "admin"; c
       <div className={styles.page}>{pathname === "/operations/sign-in" ? children : sessionState === "expired"
         ? <section data-session-gate="expired" className={styles.sessionNotice} role="alert"><h2>Sign in to continue</h2><p>Your session is no longer active. Your work is protected until you sign in again.</p><Link href={"/sign-in?next=" + encodeURIComponent(pathname)}>Sign in</Link></section>
         : sessionState === "checking" ? <p role="status" className={styles.sessionNotice}>Checking your signed-in session…</p>
-        : sessionState === "unavailable" ? <section data-session-gate="unavailable" className={styles.sessionNotice} role="alert"><h2>Unable to verify session</h2><p>Check the backend connection and try refreshing. No account state was changed.</p></section>
+        : sessionState === "unavailable" ? <section data-session-gate="unavailable" className={styles.sessionNotice} role="alert"><h2>We could not verify your account</h2><p>Your workspace stays protected until we can confirm your sign-in.</p><div className={styles.sessionActions}><button className={styles.sessionRetry} type="button" onClick={() => setSessionRetry(value => value + 1)}>Try again</button><Link href={"/sign-in?next=" + encodeURIComponent(pathname)}>Sign in</Link></div></section>
         : children}</div>
       <nav className={styles.mobileNav} aria-label={role === "seller" ? "Brand shortcuts" : "Operations shortcuts"}>{mobileItems.map((item) => <NavigationLink key={item.href} item={item} mobile />)}</nav>
     </div>

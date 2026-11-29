@@ -107,6 +107,11 @@
 .sessionNotice { max-width: 620px; margin: 28px auto; padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .sessionNotice h2 { margin: 0 0 10px; }
 .sessionNotice a { color: var(--primary); font-weight: 700; }
+.sessionActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.sessionRetry { min-height: 42px; padding: 9px 16px; border: 1px solid var(--primary); border-radius: 7px; background: var(--primary); color: #fff; font-weight: 650; cursor: pointer; transition: background-color 140ms var(--ease), transform 140ms var(--ease); }
+.sessionRetry:hover { background: var(--primary-strong); }
+.sessionRetry:active { transform: scale(.98); }
+.sessionRetry:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 @media (max-width: 760px) {
   .frame { display: block; padding-bottom: 62px; }
