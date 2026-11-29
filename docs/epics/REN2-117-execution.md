@@ -126,3 +126,11 @@
 - Screenshots: `evidence/REN2-118-session-recovery-desktop.png` and `evidence/REN2-118-session-recovery-mobile.png`. These document the safe session-unavailable state; they are not taxonomy feature screenshots.
 - Lint, typecheck, full frontend tests (136 passed), production build, and `git diff --check` PASS.
 - REN2-123 taxonomy data/interaction acceptance remains unverified in browser until the owner-provided isolated backend environment is available. Existing backend/API contracts and the no-mock rule remain in force.
+
+
+### REN2-117 UX language sweep - 2026-11-29
+
+- Removed internal service/contract/policy status panels and inert disabled forms from customer privacy pages and placeholder admin modules. The pages now use account/Operations navigation and do not imply that a preference, request, bank review or inventory decision was saved.
+- Operations home no longer describes planned work as a pending contract or displays internal approval status. Real service failures still offer retry; session, role and server authorization behavior is unchanged.
+- Added a regression test covering internal blocker copy and inert placeholder controls. Full frontend tests (143/143), lint, typecheck, production build and `git diff --check` PASS. Impeccable detection returned no findings on the edited screens.
+- This copy cleanup does not implement missing bank, privacy-request, inventory-exception or audit APIs. Sensitive evidence policy (REN2-108) and canonical import engine (REN2-44) remain engineering dependencies; no data action is represented as complete in the UI.

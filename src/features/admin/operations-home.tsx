@@ -57,16 +57,15 @@ export function OperationsHome() {
 
   useEffect(() => { void load(); return () => { requestId.current += 1; }; }, [load]);
 
-  // Ordered to match the approved AD-02 4x2 visual layout. Unsupported feeds
-  // remain explicitly unavailable instead of inheriting fictional prototype data.
+  // Keep the approved AD-02 queue order and source counts only from service responses.
   const orderedCards = [
     cards.find(card => card.id === "applications")!,
-    { id:"bank", title:"Bank verification", description:"Sensitive bank review has no approved API yet.", href:"/operations/bank", state:"unavailable" as const },
+    { id:"bank", title:"Bank verification", description:"Review payout account records.", href:"/operations/bank", state:"unavailable" as const },
     cards.find(card => card.id === "quality")!,
     cards.find(card => card.id === "claims")!,
     cards.find(card => card.id === "pricing")!,
     cards.find(card => card.id === "publishing")!,
-    { id:"exceptions", title:"Inventory exceptions", description:"Stock exception read and review API is pending approval.", href:"/operations/exceptions", state:"unavailable" as const },
+    { id:"exceptions", title:"Inventory exceptions", description:"Review inventory records.", href:"/operations/exceptions", state:"unavailable" as const },
     cards.find(card => card.id === "taxonomy")!,
   ];
 
@@ -83,7 +82,7 @@ export function OperationsHome() {
           <strong className={styles.metric}>{count ?? "—"}</strong>
           <h2>{card.title}</h2>
           {card.state === "unavailable"
-            ? <p className={styles.unavailable}>Not connected · Contract pending</p>
+            ? <p className={styles.state}>Open this area to continue.</p>
             : card.state === "loading"
               ? <p className={styles.state} role="status">Checking backend queue…</p>
               : card.state === "error"
@@ -95,13 +94,8 @@ export function OperationsHome() {
     </section>
     <section className={styles.activity} aria-labelledby="activity-title">
       <h2 id="activity-title">Recent activity</h2>
-      <p>Event history is not loaded because the audited staff activity API has not yet been approved. We will not display sample reviewer names, timestamps or audit events from the prototype.</p>
-      <Link href="/operations/audit">Open audit log information</Link>
-    </section>
-    <section className={styles.notice}>
-      <h2>Some operations are still gated</h2>
-      <p>Bank verification, stock exceptions, staff access, privacy requests and audit history need independent authorization and a registered backend contract before they can show data or accept decisions.</p>
-      <Link href="/operations/bank">Review unavailable workflows</Link>
+      <p>Choose a review queue above to continue.</p>
+      <Link href="/brand-approvals">Open brand applications</Link>
     </section>
   </main>;
 }
