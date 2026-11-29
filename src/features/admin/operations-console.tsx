@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { AuthApiError, getCurrentSession, logoutCurrentSession } from "@/features/identity/auth-api";
+import { AuthApiError, getCurrentSession } from "@/features/identity/auth-api";
 import { W2ApiError, w2Request } from "@/features/seller/w2-catalog";
 import type { components } from "@/generated/renivet-api";
 import styles from "./operations-console.module.css";
@@ -14,9 +13,9 @@ type ReviewItem = components["schemas"]["AdminReviewItemDto"] & Record<string, u
 type ReviewPage = Omit<components["schemas"]["AdminReviewQueueResponseDto"], "items"> & { items: ReviewItem[] };
 const queues: Array<{ id: QueueId; title: string; description: string; permission: string }> = [
   { id: "taxonomy", title: "Taxonomy", description: "Draft category schemas awaiting independent publication.", permission: "taxonomy.approve" },
-  { id: "quality", title: "Product QC", description: "Submitted frozen product revisions awaiting a separate reviewer.", permission: "catalog.review" },
-  { id: "pricing", title: "Pricing", description: "Pending price proposals and effective windows.", permission: "pricing.approve" },
-  { id: "claims", title: "Sustainability claims", description: "Pending claims with evidence status and expiry metadata.", permission: "catalog.review" },
+  { id: "quality", title: "Catalogue review", description: "Inspect submitted revisions and approve them or return them for correction.", permission: "catalog.review" },
+  { id: "pricing", title: "Price review", description: "Review pending prices and their effective dates.", permission: "pricing.approve" },
+  { id: "claims", title: "Claim evidence", description: "Review sustainability claims and check when their evidence expires.", permission: "catalog.review" },
   { id: "publishing", title: "Publishing", description: "Exact approved revisions ready to publish, restrict or unpublish.", permission: "catalog.publish / catalog.restrict" },
 ];
 
@@ -47,13 +46,13 @@ function errorMessage(error: unknown): string {
 export { isQueueId, reviewQueuePath } from "./admin-route-utils";
 
 export function AdminOperationsConsole({ initialQueue = "quality", initialItemId }: { initialQueue?: QueueId; initialItemId?: string } = {}) {
-  const router = useRouter();
-  const [active, setActive] = useState<QueueId>(initialQueue);
+  const active = initialQueue;
   const [sessionReady, setSessionReady] = useState(false);
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
-  const [sessionCsrfToken, setSessionCsrfToken] = useState("");
   const [sessionError, setSessionError] = useState("");
-  const [signOutBusy, setSignOutBusy] = useState(false);
+  const [search, setSearch] = useState("");
+  const [detailRetry, setDetailRetry] = useState(0);
+  const [detailLoading, setDetailLoading] = useState(false);
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [selected, setSelected] = useState<ReviewItem | null>(null);
   const [queueError, setQueueError] = useState("");
@@ -65,60 +64,43 @@ export function AdminOperationsConsole({ initialQueue = "quality", initialItemId
   const [comment, setComment] = useState("");
   const [notice, setNotice] = useState("");
   const queueRequest = useRef(0);
-  const detailRequest = useRef(0);
-  const area = useMemo(() => queues.find((queue) => queue.id === active)!, [active]);
+  const area = queues.find((queue) => queue.id === active)!;
 
   const loadQueue = useCallback(async (queue: QueueId) => {
     const requestId = ++queueRequest.current;
-    detailRequest.current += 1;
-    setLoading(true); setQueueError(""); setSelected(null); setConfirmedRevision(false); setDetailError("");
+    setLoading(true); setQueueError("");
     try {
       const page = await w2Request<ReviewPage>(["admin", "reviews", queue], { query: { limit: "100" } });
-      if (requestId === queueRequest.current) setItems(Array.isArray(page.items) ? page.items : []);
+      if (!Array.isArray(page.items)) throw new Error("The queue could not be loaded.");
+      if (requestId === queueRequest.current) setItems(page.items);
     } catch (error) { if (requestId === queueRequest.current) { setItems([]); setQueueError(errorMessage(error)); } }
     finally { if (requestId === queueRequest.current) setLoading(false); }
   }, []);
 
   useEffect(() => {
     let live = true;
-    getCurrentSession().then((session) => { if (live) { setSessionReady(true); setSessionUserId(session.user.id); setSessionCsrfToken(session.csrfToken); setSessionError(""); } })
+    getCurrentSession().then((session) => { if (live) { setSessionReady(true); setSessionUserId(session.user.id); setSessionError(""); } })
       .catch((error: unknown) => { if (live) setSessionError(errorMessage(error)); });
     return () => { live = false; };
   }, []);
 
   useEffect(() => {
-    setActive(initialQueue);
     setSelected(null);
     setConfirmedRevision(false);
     setDetailError("");
-    setNotice("");
-  }, [initialQueue]);
+    setReasonCode("");
+    setComment("");
+    if (!sessionReady || !initialItemId) return;
+    const controller = new AbortController();
+    setDetailLoading(true);
+    w2Request<ReviewItem>(["admin", "reviews", active, initialItemId], { signal: controller.signal })
+      .then((value) => { if (!controller.signal.aborted) setSelected(value); })
+      .catch((error: unknown) => { if (!controller.signal.aborted) setDetailError(errorMessage(error)); })
+      .finally(() => { if (!controller.signal.aborted) setDetailLoading(false); });
+    return () => controller.abort();
+  }, [active, detailRetry, initialItemId, sessionReady]);
 
-  useEffect(() => { if (sessionReady) void loadQueue(active); }, [active, loadQueue, sessionReady]);
-
-  useEffect(() => {
-    if (!sessionReady || !initialItemId || !items.length) return;
-    const item = items.find((candidate) => itemId(active, candidate) === initialItemId);
-    if (item) void openItem(item);
-  }, [active, initialItemId, items, sessionReady]);
-
-  async function openItem(item: ReviewItem) {
-    const requestId = ++detailRequest.current;
-    const id = itemId(active, item);
-    if (!id) { setDetailError("The queue returned an invalid review reference."); return; }
-    setSelected(null); setConfirmedRevision(false); setDetailError(""); setNotice("");
-    router.replace(reviewQueuePath(active, id));
-    try { const value = await w2Request<ReviewItem>(["admin", "reviews", active, id]); if (requestId === detailRequest.current) setSelected(value); }
-    catch (error) { if (requestId === detailRequest.current) setDetailError(errorMessage(error)); }
-  }
-
-  async function signOut() {
-    if (signOutBusy || !sessionCsrfToken) return;
-    setSignOutBusy(true); setSessionError("");
-    try { await logoutCurrentSession(sessionCsrfToken); router.replace("/sign-in"); router.refresh(); }
-    catch (error) { setSessionError(errorMessage(error)); }
-    finally { setSignOutBusy(false); }
-  }
+  useEffect(() => { if (sessionReady && !initialItemId) void loadQueue(active); }, [active, initialItemId, loadQueue, sessionReady]);
 
   async function decide(decision: string) {
     if (!selected) return;
@@ -158,8 +140,8 @@ export function AdminOperationsConsole({ initialQueue = "quality", initialItemId
           : { reasonCode: normalizedReason, expectedProductVersion: Number(selected.rowVersion), ...(comment.trim() ? { comment: comment.trim() } : {}) };
       }
       await w2Request<Record<string, unknown>>(path, { method: "POST", body, csrfToken, idempotencyKey, ...(ifMatch ? { ifMatch } : {}) });
-      setNotice("Decision recorded. The queue is refreshing from persisted data."); setSelected(null); setConfirmedRevision(false); setReasonCode(""); setComment("");
-      await loadQueue(active);
+      setNotice("Decision recorded."); setSelected(null); setConfirmedRevision(false);
+      setDetailRetry((attempt) => attempt + 1);
     } catch (error) { setDetailError(errorMessage(error)); }
     finally { setBusy(false); }
   }
@@ -168,44 +150,63 @@ export function AdminOperationsConsole({ initialQueue = "quality", initialItemId
   const selfSubmitted = Boolean(selected && typeof selected.submittedBy === "string" && selected.submittedBy === sessionUserId);
   const expiredClaim = Boolean(selected && active === "claims" && typeof selected.expiresAt === "string" && new Date(selected.expiresAt).getTime() <= Date.now());
   const decisionBlocked = selfSubmitted || expiredClaim;
-  return (
-    <div className={styles.shell}>
-      <main className={styles.main} id="overview" aria-labelledby="operations-title" data-screen-id={initialItemId || selected ? "AD-08B" : "AD-08A"}>
-        <header className={styles.topbar}><p><span>Workspace</span><span aria-hidden="true">/</span><strong>Operations</strong></p><div className={styles.topbarActions}>{initialItemId ? <a className={styles.navLink} href={reviewQueuePath(active)}>Back to queue</a> : null}{sessionReady ? <button className={styles.sessionButton} type="button" onClick={() => void signOut()} disabled={signOutBusy}>{signOutBusy ? "Signing out…" : "Sign out"}</button> : sessionError ? <a className={styles.sessionButton} href="/sign-in">Sign in</a> : null}<span className={styles.previewBadge}><span aria-hidden="true" /> Authenticated review</span></div></header>
-        <div className={selected ? `${styles.content} ${styles.withDetail}` : styles.content}>
-          <section className={styles.hero} aria-labelledby="operations-title"><div><h1 id="operations-title">{area.title}</h1><p className={styles.heroCopy}>{active === "taxonomy" ? "Review category details created by another admin. Approve to publish the new version." : "Check each submitted version, its current evidence and authorized review decisions. The backend is the source of truth."}</p></div></section>
-          {sessionError ? <section className={styles.statusPanel} role="alert"><h2>Sign in required</h2><p>{sessionError}</p><a href="/sign-in">Go to sign in</a></section> : null}
-          {sessionReady ? <section className={styles.reviewSection} aria-labelledby="queue-title">
-            <nav className={styles.queueTabs} aria-label="Review queues">
-              {queues.map((queue) => <Link key={queue.id} href={reviewQueuePath(queue.id)} className={active === queue.id ? styles.queueTabActive : styles.queueTab} aria-current={active === queue.id ? "page" : undefined}>{queue.title}</Link>)}
-            </nav>
-            <div className={styles.sectionTitle}><div><p className={styles.eyebrow}>LIVE REVIEW QUEUE</p><h2 id="queue-title">{area.title}</h2><p>{area.description}</p></div><button className={styles.navLink} type="button" onClick={() => void loadQueue(active)} disabled={loading}>{loading ? "Loading…" : "Refresh"}</button></div>
-            {notice ? <p className={styles.availability} role="status">{notice}</p> : null}
-            {queueError ? <div className={styles.availability} role="alert"><p>{queueError}</p><button type="button" onClick={() => void loadQueue(active)}>Retry</button></div> : null}
-            {loading && !queueError ? <p role="status">Loading persisted review items…</p> : null}
-            {!loading && !queueError && items.length === 0 ? <div className={styles.availability} role="status"><strong>Queue is empty</strong><p>No persisted review items are currently available to this admin permission.</p></div> : null}
-            <div className={styles.reviewGrid}>
-              {!queueError && items.map((item) => {
-                const id = itemId(active, item);
-                return <article key={id ?? JSON.stringify(item)} className={styles.reviewCard}>
-                  <div className={styles.cardTop}><span className={styles.cardIndex}>{display(item.brandName ?? item.categoryCode ?? item.status)}</span><span className={styles.gatedBadge}>{display(item.status ?? item.publicationState ?? "Pending")}</span></div>
-                  <h3>{display(item.title ?? item.categoryLabel ?? item.claimText ?? item.sku ?? item.styleCode ?? id)}</h3>
-                  <p className={styles.cardCopy}>{active === "taxonomy" ? `Category update · Version ${display(item.version)} · ${display(item.ruleCount)} details` : `Brand: ${display(item.brandName)} · Submitted: ${display(item.submittedAt)}`}</p>
-                  {active !== "taxonomy" ? <p className={styles.cardCopy}>Revision: {display(item.revisionId ?? item.version)} · Version: {display(item.rowVersion ?? item.contentVersion)}</p> : null}
-                  <button className={styles.disabledAction} type="button" disabled={!id} onClick={() => void openItem(item)}>Review details</button>
-                </article>;
-              })}
-            </div>
-          </section> : null}
-          {detailError ? <p className={styles.availability} role="alert">{detailError}</p> : null}
-          {selected ? <section className={`${styles.statusPanel} ${styles.detailPanel}`} aria-labelledby="detail-title"><p className={styles.eyebrow}>{active === "taxonomy" ? "CATEGORY APPROVAL" : "EXACT PERSISTED ITEM"}</p><h2 id="detail-title">{title}</h2>
+  const query = search.trim().toLowerCase();
+  const visible = items.filter(item => [item.title, item.styleCode, item.brandName, item.categoryLabel,
+    item.categoryCode, item.claimText, item.status, item.publicationState]
+    .some(value => typeof value === "string" && value.toLowerCase().includes(query)) || !query);
+  const subtitle = selected
+    ? [selected.styleCode, selected.brandName].filter((value): value is string => typeof value === "string").join(" ? ")
+    : area.description;
+
+  return <main className={styles.main} aria-labelledby="operations-title" data-screen-id={initialItemId ? "AD-08B" : "AD-08A"}>
+    <header className={styles.heading}>
+      <div><h1 id="operations-title">{selected ? title : area.title}</h1><p>{subtitle}</p></div>
+      {initialItemId
+        ? <Link className={styles.navLink} href={reviewQueuePath(active)}>Back to queue</Link>
+        : <button className={styles.navLink} type="button" onClick={() => void loadQueue(active)} disabled={loading || !sessionReady}>Refresh</button>}
+    </header>
+    {sessionError && <div className={styles.statusPanel} role="alert"><p>{sessionError}</p><Link href="/sign-in">Sign in</Link></div>}
+    {!sessionReady && !sessionError && <p role="status">Checking your session?</p>}
+    {notice && <p className={styles.availability} role="status">{notice}</p>}
+    {sessionReady && !initialItemId && <section className={styles.queuePanel} aria-label={area.title}>
+      <div className={styles.filters}>
+        <input type="search" aria-label="Search review records on this page" placeholder="Search records?" value={search} onChange={event => setSearch(event.target.value)} />
+        {!loading && !queueError && <p aria-live="polite">{visible.length} of {items.length} records on this page</p>}
+      </div>
+      {queueError && <div className={styles.availability} role="alert"><p>{queueError}</p><button className={styles.navLink} type="button" onClick={() => void loadQueue(active)}>Retry</button></div>}
+      {loading && <p className={styles.availability} role="status">Loading review queue?</p>}
+      {!loading && !queueError && (visible.length === 0
+        ? <p className={styles.availability} role="status">{items.length ? "No records match this search." : "Queue is empty"}</p>
+        : <div className={styles.tableScroll} role="region" aria-label="Review records" tabIndex={0}>
+          <table>
+            <thead><tr><th scope="col">{active === "taxonomy" ? "Category" : "Product / style"}</th><th scope="col">{active === "taxonomy" ? "Version" : "Brand"}</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+            <tbody>{visible.map((item) => {
+              const id = itemId(active, item);
+              return <tr key={id ?? JSON.stringify(item)}>
+                <th scope="row"><strong>{display(item.title ?? item.categoryLabel ?? item.claimText ?? item.styleCode)}</strong>{typeof item.styleCode === "string" && <small>{item.styleCode}</small>}</th>
+                <td>{display(active === "taxonomy" ? item.version : item.brandName)}</td>
+                <td><span className={styles.status}>{display(item.status ?? item.publicationState)}</span></td>
+                <td>{id ? <Link className={styles.navLink} href={reviewQueuePath(active, id)}>Review</Link> : "?"}</td>
+              </tr>;
+            })}</tbody>
+          </table>
+        </div>)}
+    </section>}
+    {detailLoading && <p className={styles.availability} role="status">Loading review details?</p>}
+    {detailError && <div className={styles.availability} role="alert"><p>{detailError}</p>{!selected && <button className={styles.navLink} type="button" onClick={() => setDetailRetry(n => n + 1)}>Retry</button>}</div>}
+    {selected && <div className={styles.detailGrid}>
+      <section className={styles.statusPanel} aria-labelledby="detail-title">
+        <h2 id="detail-title">{active === "taxonomy" ? "Category details" : "Review details"}</h2>
                     {active === "taxonomy" ? <div className={styles.statusFacts}><p>Version {display(selected.version)} · {Array.isArray(selected.rules) ? selected.rules.length : 0} product details</p>{Array.isArray(selected.rules) && selected.rules.map((rule, i) => { const entry=rule as Record<string,unknown>; return <p key={i}><strong>{display(entry.label ?? entry.code)}</strong> · {entry.requiredByDefault ? "Required" : "Optional"}</p>; })}</div> : <dl className={styles.statusFacts}>{Object.entries(selected).filter(([key]) => !["snapshot", "rules", "evidence", "media", "history", "ruleset"].includes(key)).map(([key, value]) => <div key={key}><dt>{reviewFieldLabel(key)}</dt><dd>{display(value)}</dd></div>)}</dl>}
-                    <p className={styles.availability} role="status"><strong>{selfSubmitted ? "Waiting for a second admin" : expiredClaim ? "Review unavailable" : "Independent review"}</strong>{active === "taxonomy" ? (selfSubmitted ? " You submitted this category update, so another authorized administrator must review and publish it. This is not an error." : " A separate administrator must confirm the exact version before publishing. Your account's permissions and the current security policy still apply.") : selfSubmitted ? " You cannot approve your own submission." : expiredClaim ? " This claim's evidence has expired." : " An independent authorized reviewer is required."}</p>
             {selected.snapshot ? <details><summary>Frozen revision snapshot</summary><pre>{JSON.stringify(selected.snapshot, null, 2)}</pre></details> : null}
             
             {selected.evidence ? <details><summary>Evidence and expiry metadata</summary><pre>{JSON.stringify(selected.evidence, null, 2)}</pre></details> : null}
             {selected.media ? <details><summary>Media safety status</summary><pre>{JSON.stringify(selected.media, null, 2)}</pre></details> : null}
             {selected.history ? <details><summary>Price review history</summary><pre>{JSON.stringify(selected.history, null, 2)}</pre></details> : null}
+      </section>
+      <section className={styles.statusPanel} aria-labelledby="decision-title">
+        <h2 id="decision-title">Review decision</h2>
+                    <p className={styles.availability} role="status"><strong>{selfSubmitted ? "Waiting for a second admin" : expiredClaim ? "Review unavailable" : "Independent review"}</strong>{active === "taxonomy" ? (selfSubmitted ? " You submitted this category update, so another authorized administrator must review and publish it. This is not an error." : " A separate administrator must confirm the exact version before publishing. Your account's permissions and the current security policy still apply.") : selfSubmitted ? " You cannot approve your own submission." : expiredClaim ? " This claim's evidence has expired." : " An independent authorized reviewer is required."}</p>
             {!(active === "taxonomy" && selfSubmitted) ? <form onSubmit={(event) => { event.preventDefault(); void decide(active === "taxonomy" ? "PUBLISH_SCHEMA" : active === "publishing" ? (selected.publicationState === "PUBLISHED" ? "RESTRICT" : selected.publicationState === "RESTRICTED" ? "UNPUBLISH" : "PUBLISH") : active === "quality" ? "APPROVED" : active === "claims" ? "VERIFY" : "APPROVE"); }}>
               <label className={styles.confirmation}><input type="checkbox" checked={confirmedRevision} onChange={(event) => setConfirmedRevision(event.target.checked)} /> I reviewed the exact revision and evidence shown above.</label>
               {active !== "taxonomy" ? <><label htmlFor="review-reason">Reason code</label><input id="review-reason" value={reasonCode} onChange={(event) => setReasonCode(event.target.value)} required maxLength={64} autoComplete="off" /></> : null}
@@ -219,10 +220,7 @@ export function AdminOperationsConsole({ initialQueue = "quality", initialItemId
                         {active === "publishing" ? <>{selected.publicationState === "APPROVED" ? <button type="submit" disabled={busy || decisionBlocked}>Publish exact approved revision</button> : selected.publicationState === "PUBLISHED" ? <><button type="submit" disabled={busy || decisionBlocked}>Restrict listing</button><button type="button" disabled={busy || decisionBlocked} onClick={() => void decide("UNPUBLISH")}>Unpublish</button></> : <button type="submit" disabled={busy || decisionBlocked}>Unpublish restricted listing</button>}</> : null}
               </div>
             </form> : <p className={styles.reviewBlockedHint}>This proposal is waiting for another admin. Sign in as a different authorized reviewer to approve and publish it.</p>}
-          </section> : null}
-          <footer className={styles.footer}><span>RENIVET · OPERATIONS</span><span>Writes require authenticated sessions, global permissions, CSRF and independent review.</span></footer>
-        </div>
-      </main>
-    </div>
-  );
+      </section>
+    </div>}
+  </main>;
 }

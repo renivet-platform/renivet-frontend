@@ -1,193 +1,53 @@
-.shell { min-height: 100vh; background: #f5f5f0; color: #102d25; }
-.eyebrow { margin: 0; color: #61776d; font-size: 10px; font-weight: 750; letter-spacing: .15em; }
-.main { min-height: 100vh; margin-left: 0; }
-.topbar { display: flex; min-height: 64px; align-items: center; justify-content: space-between; padding: 0 clamp(24px, 5vw, 72px); border-bottom: 1px solid #e7e8e0; background: rgba(255,255,255,.78); }
-.topbar p { display: flex; align-items: center; gap: 10px; margin: 0; color: #5d6d63; font-size: 12px; }
-.topbar strong { color: #203d33; font-weight: 650; }
-.topbarActions { display: flex; align-items: center; gap: 14px; }
-.sessionButton { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid #c8d8cd; border-radius: 8px; background: #fff; color: #174c3e; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
-.sessionButton:hover:not(:disabled) { background: #edf4ef; }
-.sessionButton:disabled { cursor: wait; opacity: .65; }
-.previewBadge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #e9e4d2; border-radius: 99px; background: #fffdf7; color: #6e6244; font-size: 10px; font-weight: 700; letter-spacing: .03em; }
-.previewBadge > span, .statusPill > span { width: 7px; height: 7px; border-radius: 50%; background: #d2a341; box-shadow: 0 0 0 3px #f5edd8; }
-.content { width: min(1180px, 100%); margin-inline: auto; padding: 24px clamp(24px, 5vw, 72px) 34px; }
-.safetyBanner { display: flex; align-items: center; gap: 12px; padding: 13px 15px; border: 1px solid #e4e6d8; border-radius: 10px; background: #fffef8; }
-.safetyIcon { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #edf0e2; color: #4b6654; font-family: Georgia, serif; }
-.safetyBanner strong { display: block; color: #294b3c; font-size: 12px; }
-.safetyBanner p { margin: 3px 0 0; color: #69766d; font-size: 11px; line-height: 1.45; }
-.previewLabel { margin-left: auto; color: #6e6244; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
-.hero { display: flex; align-items: end; justify-content: space-between; gap: 32px; padding: 54px 0 34px; }
-.hero .eyebrow { color: #386957; }
-.hero h1 { margin: 14px 0 10px; color: #102d25; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(40px, 5vw, 66px); font-weight: 500; letter-spacing: -.055em; line-height: .99; }
-.hero h1 em { color: #4e705b; font-weight: 400; }
-.heroCopy { max-width: 510px; margin: 0; color: #66756d; font-size: 15px; line-height: 1.65; }
-.heroAside { width: 230px; flex: 0 0 auto; padding: 17px 18px; border: 1px solid #e3e4d8; border-radius: 12px; background: #efefe5; }
-.heroGlyph { color: #647449; font-size: 26px; }
-.heroAside p { margin: 12px 0 14px; color: #274638; font-family: Georgia, serif; font-size: 17px; line-height: 1.3; }
-.heroAside > span:last-child { color: #59695f; font-size: 8px; font-weight: 750; letter-spacing: .14em; }
-.statusPanel { padding: 21px 23px 18px; border: 1px solid #e3e5dc; border-radius: 12px; background: #fff; box-shadow: 0 8px 28px #173c2510; }
-.statusHeading, .sectionTitle { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
-.statusHeading h2, .sectionTitle h2 { margin: 6px 0 0; color: #1a392e; font-family: Georgia, serif; font-size: 23px; font-weight: 500; letter-spacing: -.025em; }
-.statusPill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 99px; background: #fbf4df; color: #7a6431; font-size: 10px; font-weight: 750; }
-.statusPill > span { width: 6px; height: 6px; }
-.statusCopy { max-width: 720px; margin: 11px 0 17px; color: #68776f; font-size: 12px; line-height: 1.6; }
-.statusFacts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #edf0e9; }
-.statusFacts > div { padding: 13px 15px 0 0; }
-.statusFacts > div + div { padding-left: 16px; border-left: 1px solid #edf0e9; }
-.statusFacts span, .statusFacts strong { display: block; }
-.statusFacts span { color: #5d6c63; font-size: 10px; }
-.statusFacts strong { margin-top: 5px; color: #294d3d; font-size: 12px; font-weight: 650; }
-.reviewSection { padding-top: 38px; }
-.sectionTitle { margin-bottom: 18px; }
-.sectionTitle h2 { font-size: 25px; }
-.sectionTitle > p { max-width: 310px; margin: 0; color: #5f6e65; font-size: 11px; line-height: 1.5; }
-.reviewGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.reviewCard { display: flex; min-height: 300px; flex-direction: column; padding: 18px; border: 1px solid #e4e6dd; border-radius: 12px; background: #fff; scroll-margin-top: 18px; }
-.cardTop { display: flex; align-items: center; justify-content: space-between; }
-.cardIndex { color: #68776e; font-family: Georgia, serif; font-size: 15px; }
-.gatedBadge { padding: 5px 8px; border: 1px solid #e8e7da; border-radius: 99px; color: #6f6548; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
-.cardEyebrow { margin: 16px 0 6px; color: #4e6c5e; font-size: 9px; font-weight: 750; letter-spacing: .14em; }
-.reviewCard h3 { margin: 0; color: #1b3a2e; font-family: Georgia, serif; font-size: 22px; font-weight: 500; letter-spacing: -.025em; }
-.cardCopy { min-height: 43px; margin: 7px 0 13px; color: #6b7870; font-size: 11px; line-height: 1.55; }
-.availability { padding: 11px 12px; border-left: 2px solid #c6a85d; border-radius: 0 7px 7px 0; background: #fbf9f2; }
-.availability strong { color: #665832; font-size: 10px; }
-.availability p { margin: 4px 0 0; color: #5e6659; font-size: 10px; line-height: 1.5; }
-.routeInventory { margin-top: 10px; padding: 10px 11px; border: 1px solid #e6e9e2; border-radius: 7px; background: #fbfcfa; }
-.routeInventory h4 { margin: 0 0 6px; color: #425c4f; font-size: 10px; font-weight: 750; }
-.routeInventory ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
-.routeInventory li { min-width: 0; }
-.routeInventory code { display: block; overflow-wrap: anywhere; color: #43594d; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9px; line-height: 1.45; }
-.routeInventory p { margin: 0; color: #5e6c62; font-size: 9px; line-height: 1.45; }
-.routeInventory ul + p { margin-top: 6px; }
-.gateList { display: flex; flex-wrap: wrap; gap: 6px; margin: 11px 0 14px; padding: 0; list-style: none; }
-.gateList li { padding: 5px 7px; border-radius: 5px; background: #f2f4ef; color: #5e6c62; font-size: 9px; }
-.disabledAction { width: 100%; min-height: 36px; margin-top: auto; border: 1px solid #c8d8cd; border-radius: 7px; background: #edf4ef; color: #174c3e; cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
-.disabledAction:hover { background: #dcebe1; }
-.disabledAction:disabled, .reviewCard button:disabled { cursor: not-allowed; opacity: .58; }
-.reviewCard form, .statusPanel form { display: grid; gap: 8px; margin-top: 18px; }
-.reviewCard label, .statusPanel form label { color: #344f43; font-size: 11px; font-weight: 700; }
-.reviewCard label span, .statusPanel form label span { color: #617168; font-weight: 400; }
-.reviewCard input, .reviewCard textarea, .statusPanel form input:not([type="checkbox"]), .statusPanel form textarea { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid #cfd8d1; border-radius: 6px; background: #fff; color: #102d25; font: inherit; font-size: 13px; }
-.reviewCard textarea, .statusPanel form textarea { min-height: 74px; resize: vertical; }
-.reviewCard form button, .statusPanel form button { min-height: 36px; padding: 7px 11px; border: 1px solid #b6cbbd; border-radius: 7px; background: #edf4ef; color: #174c3e; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
-.confirmation { display: flex; align-items: start; gap: 8px; margin: 6px 0; line-height: 1.5; }
-.confirmation input { width: 16px; height: 16px; flex: 0 0 auto; margin: 1px 0 0; accent-color: #174c3e; }
-.statusPanel details { margin-top: 12px; padding: 10px 12px; border: 1px solid #e1e7e0; border-radius: 7px; background: #fbfcfa; color: #344f43; font-size: 12px; }
-.statusPanel details summary { cursor: pointer; font-weight: 700; }
-.statusPanel pre { max-height: 380px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #304d3f; font-size: 11px; }
-.statusPanel dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin-top: 18px; }
-.statusPanel dt { color: #5d6c63; font-size: 10px; }
-.statusPanel dd { margin: 3px 0 0; overflow-wrap: anywhere; color: #294d3d; font-size: 12px; }
-.footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 28px; padding-top: 14px; border-top: 1px solid #e3e5dc; color: #5f7067; font-size: 9px; font-weight: 700; letter-spacing: .07em; }
-.navLink { min-height: 40px; padding: 8px 12px; border: 1px solid #c8d8cd; border-radius: 8px; background: #fff; color: #174c3e; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
-.navLink:disabled { cursor: wait; opacity: .65; }
-.queueTabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 1px 14px; }
-.queueTab,.queueTabActive { min-height: 42px; display: inline-flex; flex: 0 0 auto; align-items: center; padding: 8px 13px; border: 1px solid #c8cec8; border-radius: 999px; background: #fff; color: #34443c; font-size: 13px; font-weight: 650; text-decoration: none; }
-.queueTabActive { border-color: #1f5a45; background: #1f5a45; color: #fff; }
-.navLink:focus-visible, .queueTab:focus-visible, .queueTabActive:focus-visible, .sessionButton:focus-visible, .disabledAction:focus-visible, .reviewCard button:focus-visible, .reviewCard input:focus-visible, .reviewCard textarea:focus-visible, .statusPanel button:focus-visible, .statusPanel input:focus-visible, .statusPanel textarea:focus-visible, .confirmation input:focus-visible { outline: 3px solid #b9d3c3; outline-offset: 3px; }
-
-@media (max-width: 960px) {
-  .content { padding-inline: 28px; }
-  .hero { align-items: start; }
-  .heroAside { width: 190px; }
+.main { min-width: 0; }
+.heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.heading h1 { margin: 0 0 4px; font-size: clamp(24px, 3vw, 30px); font-weight: 750; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.heading p { margin: 0; color: var(--muted); }
+.queuePanel, .statusPanel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.statusPanel { padding: 20px; }
+.statusPanel h2 { margin: 0 0 14px; font-size: 17px; font-weight: 700; }
+.filters { padding: 15px 16px; }
+.filters input { width: min(100%, 420px); }
+.filters p { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+.tableScroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.tableScroll table { width: 100%; min-width: 520px; border-collapse: collapse; text-align: start; font-size: 13px; }
+.tableScroll th, .tableScroll td { padding: 12px 16px; border-top: 1px solid var(--line); text-align: start; }
+.tableScroll thead { color: var(--muted); background: var(--canvas); }
+.tableScroll tbody th { font-weight: 400; overflow-wrap: anywhere; }
+.tableScroll small { display: block; color: var(--muted); }
+.status { display: inline-flex; align-items: center; gap: 6px; }
+.status::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--primary); }
+.detailGrid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+.statusFacts { margin: 0 0 12px; }
+.statusFacts > div { display: grid; grid-template-columns: minmax(96px, 1fr) minmax(0, 1.5fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.statusFacts dt { color: var(--muted); }
+.statusFacts dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
+.statusPanel details { border-bottom: 1px solid var(--line); padding-block: 12px; }
+.statusPanel summary { cursor: pointer; }
+.statusPanel pre { max-width: 100%; overflow: auto; padding: 12px; font-size: 12px; background: var(--canvas); }
+.statusPanel form { display: grid; gap: 10px; }
+.statusPanel form > label { font-weight: 600; }
+.filters input, .statusPanel input:not([type="checkbox"]), .statusPanel textarea {
+  min-height: 40px; padding: 8px 12px; border: 1px solid var(--control); border-radius: 6px; background: var(--surface); color: var(--ink);
 }
+.statusPanel textarea { min-height: 92px; resize: vertical; }
+.confirmation { display: flex; gap: 8px; align-items: start; }
+.confirmation input { margin-top: .3em; }
+.cardTop { display: flex; flex-wrap: wrap; gap: 8px; }
+.navLink, .cardTop button {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 13px; border: 1px solid var(--line);
+  border-radius: 7px; background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; cursor: pointer;
+}
+.navLink:hover, .cardTop button:hover { background: var(--canvas); }
+.cardTop button[type="submit"] { border-color: var(--primary); background: var(--primary); color: #fff; }
+.navLink:disabled, .cardTop button:disabled { opacity: .6; cursor: default; }
+.main :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tableScroll:focus-visible { outline-offset: -2px; }
+.availability { margin: 0 0 12px; padding: 12px 16px; border-radius: 8px; background: var(--canvas); }
+.queuePanel .availability { margin: 0; padding: 24px 16px; text-align: center; background: transparent; }
+.reviewBlockedHint { color: var(--muted); }
 
 @media (max-width: 720px) {
-  .queueTabs { flex-wrap: wrap; overflow: visible; }
-  .queueTab,.queueTabActive { min-height: 40px; padding: 7px 10px; font-size: 11px; }
-  .topbar { min-height: 52px; align-items: start; flex-direction: column; gap: 8px; padding: 10px 18px; }
-  .topbarActions { width: 100%; max-width: 100%; flex-wrap: wrap; gap: 8px; }
-  .content { padding: 16px 18px 26px; }
-  .safetyBanner { align-items: start; padding: 11px; }
-  .previewLabel { display: none; }
-  .hero { flex-direction: column; gap: 18px; padding: 34px 0 24px; }
-  .hero h1 { font-size: clamp(42px, 12vw, 58px); }
-  .heroCopy { font-size: 13px; }
-  .heroAside { width: auto; }
-  .statusPanel { padding: 16px; }
-  .statusHeading { align-items: start; flex-direction: column; }
-  .statusHeading h2 { font-size: 21px; }
-  .statusFacts { grid-template-columns: 1fr; }
-  .statusFacts > div, .statusFacts > div + div { padding: 10px 0; border-left: 0; }
-  .statusFacts > div + div { border-top: 1px solid #edf0e9; }
-  .sectionTitle { align-items: start; flex-direction: column; }
-  .sectionTitle h2 { font-size: 22px; }
-  .reviewGrid { grid-template-columns: 1fr; }
-  .reviewCard { min-height: auto; }
-  .statusPanel dl { grid-template-columns: 1fr; }
-  .footer { align-items: start; flex-direction: column; }
+  .heading { flex-wrap: wrap; }
+  .detailGrid { grid-template-columns: minmax(0, 1fr); }
+  .filters input, .statusPanel input:not([type="checkbox"]), .statusPanel textarea { font-size: 16px; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .navLink, .navActive { transition: none; }
-}
-
-/* Shared Renivet 2.0 operations palette; permissions and review behavior remain in the feature/API layer. */
-.shell{background:#f6f4ef;color:#1b2420}
-.eyebrow,.statusCopy,.cardCopy,.statusFacts{color:#5d6963}
-.navLink:hover{background:#e4eee8;color:#163f31}
-.main,.content{background:#f6f4ef}
-.topbar{border-color:#e1ddd3;background:#fff}
-.hero,.statusPanel,.reviewCard,.routeInventory,.safetyBanner{border-color:#e1ddd3;border-radius:12px;background:#fff}
-.sectionTitle,.hero h1,.hero h2{font-family:inherit;color:#1b2420;letter-spacing:normal}
-.statusPill,.gatedBadge{border-color:#e1ddd3;background:#e4eee8;color:#163f31}
-.sessionButton,.disabledAction{min-height:44px;border-color:#e1ddd3}
-.reviewCard:hover{border-color:#b9c8be;background:#faf9f6}
-.approve{min-height:44px;background:#1f5a45}
-.linkButton{min-height:44px;color:#163f31}
-
-
-/* REN2-117 · AD-08A/B: compact approved 17-Nov operations review.
-   Purely visual; existing W1 permission, MFA resolver, maker-checker, revision and
-   action APIs remain server-authoritative and unchanged. */
-.shell { min-height:0; background:#f6f4ef; color:#1b2420; }
-.main { min-height:0; }
-.topbar { min-height:0; border:0; background:transparent; padding:10px 18px 2px; }
-.topbar p { color:#5d6963; }
-.content { width:100%; padding:12px 16px 50px; }
-.hero { padding:11px 0 18px; align-items:start; }
-.hero h1 { font:740 28px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif; letter-spacing:-.025em; margin:0 0 8px; color:#1b2420; }
-.heroCopy { color:#5d6963; max-width:720px; font-size:14px; line-height:1.5; }
-.heroAside { display:none; }
-.reviewSection { background:transparent; padding:0; margin:0; border:0; box-shadow:none; }
-.sectionTitle { align-items:start; margin-bottom:13px; }
-.sectionTitle h2 { font:700 17px/1.4 system-ui,sans-serif; color:#44514a; margin:0 0 5px; }
-.sectionTitle p { color:#5d6963; font-size:13px; }
-.queueTabs { gap:7px; flex-wrap:wrap; margin-bottom:19px; }
-.queueTab,.queueTabActive { min-height:42px; padding:9px 14px; font:650 13px/1.4 system-ui,sans-serif; border-radius:999px; background:#fff; border:1px solid #79817c; color:#44514a; }
-.queueTabActive { background:#1f5a45; border-color:#1f5a45; color:#fff; }
-.queueTab:focus-visible,.queueTabActive:focus-visible { outline:3px solid #1d4f86; outline-offset:2px; }
-.reviewGrid { display:grid; grid-template-columns:1fr; gap:8px; margin:0; }
-.reviewCard { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px 12px; padding:15px 17px; min-height:87px; border:1px solid #e1ddd3; border-radius:10px; background:#fff; box-shadow:none; }
-.reviewCard .cardTop { grid-column:1; display:flex; flex-wrap:wrap; gap:9px; margin:0; }
-.reviewCard h3 { grid-column:1; margin:0; color:#1b2420; font:720 15px/1.4 system-ui,sans-serif; }
-.reviewCard .cardCopy { grid-column:1; color:#5d6963; margin:0; font-size:12px; line-height:1.35; }
-.reviewCard .disabledAction { grid-column:2; grid-row:1 / 5; justify-self:end; min-height:43px; padding:9px 16px; background:#1f5a45; color:#fff; border:1px solid #1f5a45; border-radius:8px; font:700 13px system-ui,sans-serif; }
-.reviewCard .disabledAction:disabled { background:#eceae4; border-color:#d2d6d1; color:#5d6963; }
-.reviewCard .disabledAction:not(:disabled):hover { background:#163f31; }
-.reviewCard .disabledAction:focus-visible { outline:3px solid #1d4f86; outline-offset:3px; }
-.withDetail { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(310px,.85fr); column-gap:16px; align-items:start; }
-.withDetail .hero { grid-column:1 / -1; }
-.withDetail .reviewSection { grid-column:1; min-width:0; }
-.withDetail .detailPanel { grid-column:2; min-width:0; margin:0; position:sticky; top:16px; padding:20px; }
-.withDetail .footer { grid-column:1 / -1; }
-.detailPanel { background:#fff; border:1px solid #e1ddd3; box-shadow:none; border-radius:9px; }
-.detailPanel h2 { margin:5px 0 11px; color:#1b2420; font:730 18px/1.35 system-ui,sans-serif; }
-.detailPanel .statusFacts { grid-template-columns:1fr; gap:9px; }
-.detailPanel .statusFacts>div { min-width:0; overflow-wrap:anywhere; }
-.detailPanel form { margin-top:17px; }
-.detailPanel label { font-size:13px; color:#44514a; }
-.detailPanel form button { min-height:43px; border-radius:8px; }
-.detailPanel form button[type=submit] { background:#1f5a45; color:#fff; }
-@media(max-width:980px) { .withDetail { display:block; }.withDetail .detailPanel { position:static; margin-top:16px; } }
-@media(max-width:620px) {
- .topbar { padding:8px 10px; }.content { padding:10px 8px 45px; }
- .hero h1 { font-size:24px; }.queueTabs { gap:6px; }
- .queueTab,.queueTabActive { min-height:40px; padding:8px 11px; font-size:12px; }
- .reviewCard { grid-template-columns:minmax(0,1fr); }.reviewCard .disabledAction{grid-column:1;grid-row:auto;justify-self:start;}
-}
-@media(prefers-reduced-motion:reduce) { .reviewCard,.detailPanel {transition:none!important;animation:none!important;} }
-
-/* An author can inspect a submitted taxonomy proposal but must never be shown
-   an apparently actionable publish form for their own work. */
-.reviewBlockedHint{border:1px solid #cfe1d1;background:#edf5ef;color:#245741;border-radius:9px;margin-top:15px;padding:14px 16px;font-size:13px;line-height:1.5}
