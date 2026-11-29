@@ -11,6 +11,8 @@ const payout=readFileSync("src/features/seller/payout-account-prototype.tsx","ut
 const approvals=readFileSync("src/features/admin/brand-approvals.tsx","utf8");
 const staff=readFileSync("src/features/admin/admin-staff-directory.tsx","utf8");
 const unavailable=readFileSync("src/features/seller/workspace-unavailable.tsx","utf8");
+const application=readFileSync("src/features/seller/seller-application-screen.tsx","utf8");
+const sellerJoin=readFileSync("src/features/seller/seller-join-screen.tsx","utf8");
 test("Team follows approved table and real invitation lifecycle",()=>{
  for(const label of ["Person","Role","Status","Action","Invite someone","Only owner"])assert.ok(team.includes(label),label);
  assert.match(team,/team-v2/);
@@ -36,6 +38,14 @@ test("W1/W2 workspaces describe user actions without exposing internal delivery 
  assert.match(payout,/This page does not display or accept bank details/);
  assert.match(approvals,/A second authorized administrator must independently confirm/);
  assert.doesNotMatch(unavailable,/required release checks|W2 access is currently turned off/);
+});
+test("Public brand application only collects persisted fields and offers account setup first",()=>{
+ assert.match(application,/body:\s*\{\s*legalName:\s*form\.legalName\.trim\(\),\s*brandName:\s*form\.brandName\.trim\(\),?\s*\}/);
+ assert.doesNotMatch(application,/Upload unavailable|Payout account setup|not connected|not yet saved or verified/);
+ assert.doesNotMatch(application,/application-(?:entity|gstin|pan|address|email|website|story)/);
+ assert.match(application,/Create an account/);
+ assert.doesNotMatch(sellerJoin,/Bank proof|Private documents are not collected in this preview|documents\.map/);
+ assert.match(sellerJoin,/Start with your business and brand names/);
 });
 test("Imports retain separate source-first five-stage workflow with session CSRF and no authenticator",()=>{
  assert.match(imports,/wizardStep/);
