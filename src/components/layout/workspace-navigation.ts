@@ -2,7 +2,7 @@ export type WorkspaceGroup = "home" | "catalogue" | "operations" | "brand" | "qu
 export type WorkspaceNavigationItem = { label: string; href: string; active: boolean; group: WorkspaceGroup };
 
 const sellerLinks: Array<[string, string, WorkspaceGroup]> = [
-  ["Home", "workspace", "home"],
+  ["Overview", "workspace", "home"],
   ["Products", "products", "catalogue"],
   ["Imports", "imports", "catalogue"],
   ["Inventory", "inventory", "operations"],
@@ -11,7 +11,7 @@ const sellerLinks: Array<[string, string, WorkspaceGroup]> = [
 ];
 
 const adminLinks: Array<[string, string, WorkspaceGroup]> = [
-  ["Home", "/operations", "home"],
+  ["Overview", "/operations", "home"],
   ["Brand applications", "/brand-approvals", "queues"],
   ["Product quality", "/operations/quality", "queues"],
   ["Claims & evidence", "/operations/claims", "queues"],
@@ -42,9 +42,4 @@ export function buildWorkspaceNavigation(role: "seller" | "admin", pathname: str
     group,
     active: href === "/operations" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`),
   }));
-}
-
-export function mobileWorkspaceLinks(role: "seller" | "admin", items: WorkspaceNavigationItem[]) {
-  const labels = role === "seller" ? ["Home", "Products", "Inventory", "Imports"] : ["Home", "Product quality", "Brand applications", "Taxonomy"];
-  return labels.map((label) => items.find((item) => item.label === label)).filter((item): item is WorkspaceNavigationItem => Boolean(item));
 }
