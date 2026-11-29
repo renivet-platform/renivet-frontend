@@ -1,8 +1,7 @@
 import Link from "next/link";
 import styles from "./seller-onboarding-prototype.module.css";
 
-/** SE-18 source-aligned, intentionally gated pending approved bank privacy/
- * change/verification contracts. It does NOT read or fabricate bank details. */
+/** SE-18 secure information screen. It never reads or fabricates bank details. */
 export function PayoutAccountScreen({ brandId }: { brandId: string }) {
   const brandPath = `/brands/${encodeURIComponent(brandId)}`;
   return <main className={styles.page} data-screen-id="SE-18" aria-labelledby="payout-title">
@@ -12,23 +11,14 @@ export function PayoutAccountScreen({ brandId }: { brandId: string }) {
     </header>
     <div className={styles.payoutGrid}>
       <section className={styles.card} aria-labelledby="account-title">
-        <div className={styles.cardHeader}><h2 id="account-title">Current account</h2><span className={styles.pendingBadge}>Not connected</span></div>
-        <dl className={styles.payoutDetails}>
-          <div><dt>Account holder</dt><dd>Not available</dd></div>
-          <div><dt>Account number</dt><dd>Not available</dd></div>
-          <div><dt>IFSC</dt><dd>Not available</dd></div>
-          <div><dt>Verified</dt><dd>Cannot be confirmed</dd></div>
-        </dl>
-        <p className={styles.warning} role="status"><strong>Secure bank details are unavailable</strong>
-          The payout read/change endpoints and independent finance verification workflow are not yet approved. Renivet does not ask you to enter account or proof details in this screen.</p>
-        <button type="button" disabled className={styles.disabledAction}>Change payout account (not available)</button>
+        <div className={styles.cardHeader}><h2 id="account-title">Your payout details</h2><span className={styles.pendingBadge}>Private</span></div>
+        <p className={styles.warning} role="status"><strong>Your payout information is private</strong>
+          This page does not display or accept bank details. For help, contact Renivet support through your usual account channel.</p>
       </section>
       <aside className={styles.card} aria-labelledby="payout-help">
         <h2 id="payout-help">How payouts work</h2>
         <ul className={styles.guidanceList}>
-          <li>Renivet finance arranges approved payouts manually.</li>
-          <li>Account changes will require secure proof and independent verification.</li>
-          <li>A pending change pauses payouts until verified, with owner notification.</li>
+          <li>Share payout details only through a secure, authorized channel.</li>
           <li>Bank account details are not shared with shoppers.</li>
         </ul>
         <Link href={`${brandPath}/workspace`} className={styles.inlineLink}>Return to workspace</Link>

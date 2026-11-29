@@ -19,7 +19,7 @@ export function AdminStaffDirectory(){
     }catch(cause){
       setItems([]);
       setError(cause instanceof W2ApiError&&cause.status===403?"Your account does not have permission to view platform staff.":
-        "Not connected: authorized staff directory data is unavailable.");
+        "Staff directory could not be loaded. Try again shortly.");
     }finally{setLoading(false);}
   },[]);
   useEffect(()=>{void load()},[load]);
@@ -32,7 +32,7 @@ export function AdminStaffDirectory(){
       <p>View who can access Renivet operations, based on live staff assignments.</p></div>
       <button type="button" onClick={()=>void load()} disabled={loading}>{loading?"Loading…":"Refresh"}</button>
     </header>
-    {error&&<div className={styles.warning} role="alert"><strong>Staff directory unavailable</strong><p>{error} No account permissions have been changed.</p></div>}
+    {error&&<div className={styles.warning} role="alert"><strong>Staff directory unavailable</strong><p>{error}</p></div>}
     <section className={styles.filterPanel}>
       <div><h2>Find staff</h2><p>Search names, accounts or assigned roles.</p></div>
       <div className={styles.filters}>
@@ -51,9 +51,7 @@ export function AdminStaffDirectory(){
         </tr>)}
       </tbody></table></div>
       {loading&&<p className={styles.empty} role="status">Loading staff records…</p>}
-      {!loading&&!error&&!visible.length&&<p className={styles.empty}>No staff matches these filters. No records have been invented.</p>}
-      {!loading&&Boolean(error)&&<p className={styles.empty}>Records are unavailable until the authorized service is connected.</p>}
+      {!loading&&!error&&!visible.length&&<p className={styles.empty}>No staff match your search.</p>}
     </section>
-    <section className={styles.policy}><h2>Access changes</h2><p>Staff invitations, grants, revocations and independent approval are not connected on this page. No changes can be made here until those audited backend operations are ready.</p></section>
   </main>;
 }

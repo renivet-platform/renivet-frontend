@@ -125,60 +125,56 @@ export function BrandApprovals({ detailBrandId }: { detailBrandId?: string }) {
   });
 
   return <main className={styles.page} data-screen-id={detailBrandId ? "AD-04" : "AD-03"}>
-    <header className={styles.header}><div><p className={styles.kicker}>PLATFORM ADMIN · BRAND APPROVALS</p><h1>{detailBrandId ? "Review brand application" : "Brand applications"}</h1><p>{detailBrandId ? "Only persisted pending applications can be reviewed; missing W2 evidence must not be assumed verified." : "Oldest submitted applications first. Check the persisted details before deciding."}</p></div><Link href={detailBrandId ? "/brand-approvals" : "/operations"}>{detailBrandId ? "Back to applications" : "Back to operations"}</Link></header>
+    <header className={styles.header}><div><p className={styles.kicker}>PLATFORM ADMIN · BRAND APPROVALS</p><h1>{detailBrandId ? "Review brand application" : "Brand applications"}</h1><p>{detailBrandId ? "Review the submitted application and record your decision." : "Review submitted applications and their current status."}</p></div><Link href={detailBrandId ? "/brand-approvals" : "/operations"}>{detailBrandId ? "Back to applications" : "Back to operations"}</Link></header>
     {error && <p className={styles.error} role="alert">{error}</p>}
     {notice && <p className={styles.notice} role="status">{notice}</p>}
     {detailBrandId && <div className={styles.reviewContext} role="note">
       <strong>Independent application review</strong>
-      <p>Only persisted W1 eligibility and membership data can be approved here. Business documents, finance evidence, correction notes and the W2 application revision still require approved backend contracts; do not infer verification from this decision.</p>
+      <p>Review the application details before recording your decision. A second authorized administrator must independently confirm the same decision.</p>
     </div>}
-    {!detailBrandId && <section className={styles.applicationTable} aria-label="Persisted brand application review queue">
+    {!detailBrandId && <section className={styles.applicationTable} aria-label="Brand applications">
       <div className={styles.tableHeading}><h2>Brand applications</h2><button type="button" className={styles.linkButton} onClick={() => void load()} disabled={loading}>Refresh</button></div>
       {loading ? <p className={styles.empty} role="status">Loading pending brand applications…</p>
-        : ordered.length === 0 ? <p className={styles.empty}>No persisted pending applications are available to this permission.</p>
+        : ordered.length === 0 ? <p className={styles.empty}>There are no pending applications to review.</p>
         : <div className={styles.tableWrap}>
-          <table><caption className={styles.visuallyHidden}>Pending applications from authorized backend queue, oldest submitted first</caption>
-            <thead><tr><th scope="col">Brand</th><th scope="col">Submitted</th><th scope="col">Documents</th><th scope="col">Status</th><th scope="col">Reviewer</th><th scope="col">Action</th></tr></thead>
+          <table><caption className={styles.visuallyHidden}>Brand applications, oldest submitted first</caption>
+            <thead><tr><th scope="col">Brand</th><th scope="col">Submitted</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
             <tbody>{ordered.map(item => {
               const href = brandApprovalDetailPath(item.brandId);
               return <tr key={item.brandId}>
-                <th scope="row"><strong>{item.brandName ?? item.legalName ?? item.brandId}</strong><small>{item.applicantName ?? "Applicant name not provided"}</small></th>
+                <th scope="row"><strong>{item.brandName ?? item.legalName ?? item.brandId}</strong><small>{item.applicantName ?? "Applicant"}</small></th>
                 <td data-label="Submitted">{item.submittedAt ? new Date(item.submittedAt).toLocaleDateString("en-IN", {day:"2-digit",month:"short",year:"numeric"}) : "Not recorded"}</td>
-                <td data-label="Documents"><span className={styles.pendingEvidence}>Not supplied by W1 API</span></td>
-                <td data-label="Status">{item.brandState?.replaceAll("_"," ").toLocaleLowerCase() ?? "State not supplied"}</td>
-                <td data-label="Reviewer">Not supplied by API</td>
+                <td data-label="Status">{item.brandState?.replaceAll("_"," ").toLocaleLowerCase() ?? "?"}</td>
                 <td data-label="Action">{href ? <Link href={href} className={styles.reviewLink}>Review</Link> : "Unavailable"}</td>
               </tr>;
             })}</tbody>
           </table>
         </div>}
-      <p className={styles.queueNote}>Document verification, assigned reviewer and detailed corrections are not included in the current W1 queue API. The design does not invent them.</p>
     </section>}
     {detailBrandId && <section className={styles.grid}>
       <div className={styles.panel}><div className={styles.panelHeading}><h2>Pending applications</h2><button className={styles.linkButton} onClick={() => void load()}>Refresh</button></div>
-        {loading ? <p className={styles.empty} role="status">Loading pending applications…</p> : items.length === 0 ? <p className={styles.empty}>No persisted pending applications are available to this permission.</p> : <div className={styles.list}>{items.map((item) => {
+        {loading ? <p className={styles.empty} role="status">Loading pending applications…</p> : items.length === 0 ? <p className={styles.empty}>There are no pending applications to review.</p> : <div className={styles.list}>{items.map((item) => {
           const href = brandApprovalDetailPath(item.brandId);
           return href ? <Link className={styles.card} href={href} key={item.brandId} aria-current={selected?.brandId === item.brandId ? "page" : undefined}><strong>{item.brandName ?? item.legalName ?? item.brandId}</strong><span>{item.applicantName ?? "Applicant"} · {item.applicantEmail ?? "redacted"}</span><small>{item.brandState} · membership {item.membershipState}</small><span className={styles.cardAction}>Open application review</span></Link> : null;
         })}</div>}
       </div>
       <div className={styles.panel}><h2>Review detail</h2>
-        {loading ? <p className={styles.empty} role="status">Loading application details…</p> : !selected ? <p className={styles.empty}>{notice ? "The recorded decision is complete. Return to the application list to continue reviewing." : detailBrandId ? "This application is unavailable or no longer awaiting review." : "Open a persisted application to review its current details."}</p> : <div className={styles.form}>
+        {loading ? <p className={styles.empty} role="status">Loading application details…</p> : !selected ? <p className={styles.empty}>{notice ? "The recorded decision is complete. Return to the application list to continue reviewing." : detailBrandId ? "This application is unavailable or no longer awaiting review." : "Choose an application to review its details."}</p> : <div className={styles.form}>
           <dl><div><dt>Brand</dt><dd>{selected.brandName ?? selected.legalName}</dd></div><div><dt>Applicant</dt><dd>{selected.applicantName ?? selected.applicantUserId}</dd></div><div><dt>Submitted</dt><dd>{selected.submittedAt ?? "—"}</dd></div></dl>
-          <section className={styles.evidencePanel} aria-labelledby="application-evidence-heading"><p className={styles.kicker}>APPLICATION EVIDENCE</p><h3 id="application-evidence-heading">Documents and verification</h3><p>The current review record includes basic eligibility and membership details only. The evidence API does not provide uploaded documents, bank verification, correction requests, or review reasons.</p><ul><li><span>Business registration</span><strong>Not available</strong></li><li><span>Brand authorisation</span><strong>Not available</strong></li><li><span>Signatory identity</span><strong>Not available</strong></li><li><span>Bank verification</span><strong>Not available</strong></li></ul></section>
           <label>Independent reviewer<select value={checker} onChange={event=>setChecker(event.currentTarget.value)}>
             <option value="">Choose an independently attested reviewer</option>
             {reviewers.filter(r=>r.id!==signedInReviewerId&&r.id!==selected.applicantUserId
               && attestations.some(a=>a.checkerUserId===r.id)).map(reviewer=><option key={reviewer.id} value={reviewer.id}>{reviewer.name}</option>)}
           </select></label>
-          {reviewers.filter(r=>r.id!==signedInReviewerId&&r.id!==selected.applicantUserId).length===0 && <p className={styles.muted}>No independent verified reviewer is available. Ask another Renivet admin to be assigned before proceeding.</p>}
-          <p className={styles.muted}>Separate reviewer attestation is required. The second admin must sign in to their own account and independently record the decision.</p>
+          {reviewers.filter(r=>r.id!==signedInReviewerId&&r.id!==selected.applicantUserId).length===0 && <p className={styles.muted}>Another authorized administrator must join the review before a decision can be finalized.</p>}
+          <p className={styles.muted}>A second administrator must sign in to their own account and independently record the decision.</p>
           {attestNotice && <p role="status" className={styles.notice}>{attestNotice}</p>}
           <div className={styles.actions}>
             <button className={styles.approve} disabled={busy || signedInReviewerId===selected.applicantUserId} onClick={() => void recordIndependentCheck("approved")}>Record my independent approval check</button>
             <button className={styles.reject} disabled={busy || signedInReviewerId===selected.applicantUserId} onClick={() => void recordIndependentCheck("rejected")}>Record my independent rejection check</button>
           </div>
           <div className={styles.actions}><button className={styles.approve} disabled={busy||!attestations.some(a=>a.checkerUserId===checker&&a.decision==="approved")} onClick={() => void decide("approved")}>Finalize approval</button><button className={styles.reject} disabled={busy||!attestations.some(a=>a.checkerUserId===checker&&a.decision==="rejected")} onClick={() => void decide("rejected")}>Finalize rejection</button></div>
-          <p className={styles.muted}>Maker-checker is enforced by the backend; the submitter and checker cannot be the same person. This W1 decision records approve or reject only; it does not attest that the unavailable W2 evidence was checked.</p>
+          <p className={styles.muted}>The applicant cannot review their own application. A decision is recorded only after two administrators independently confirm it.</p>
         </div>}
       </div>
     </section>}

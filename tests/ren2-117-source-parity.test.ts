@@ -6,6 +6,11 @@ const brandSelection=readFileSync("src/features/seller/authorized-brand-selectio
 const authForms=readFileSync("src/features/identity/auth-forms.tsx","utf8");
 const imports=readFileSync("src/features/seller/import-workspace.tsx","utf8");
 const products=readFileSync("src/features/seller/product-workspace.tsx","utf8");
+const onboarding=readFileSync("src/features/seller/brand-onboarding.tsx","utf8");
+const payout=readFileSync("src/features/seller/payout-account-prototype.tsx","utf8");
+const approvals=readFileSync("src/features/admin/brand-approvals.tsx","utf8");
+const staff=readFileSync("src/features/admin/admin-staff-directory.tsx","utf8");
+const unavailable=readFileSync("src/features/seller/workspace-unavailable.tsx","utf8");
 test("Team follows approved table and real invitation lifecycle",()=>{
  for(const label of ["Person","Role","Status","Action","Invite someone","Only owner"])assert.ok(team.includes(label),label);
  assert.match(team,/team-v2/);
@@ -17,6 +22,14 @@ test("W1 identity UX uses provisional account notice without exposing internal b
  assert.match(authForms,/This provisional notice is for controlled development/);
  assert.doesNotMatch(brandSelection,/Not connected|membership invitation and acceptance API is approved/);
  assert.doesNotMatch(team,/needs the updated Renivet backend API/);
+});
+test("W1/W2 workspaces describe user actions without exposing internal delivery blockers",()=>{
+ for(const source of [onboarding,payout,approvals,staff,unavailable])
+  assert.doesNotMatch(source,/Not connected|not connected|API does not provide|not supplied by (?:W1 )?API|backend contracts|Blocked until|unavailable until/i);
+ assert.match(onboarding,/Available after approval/);
+ assert.match(payout,/This page does not display or accept bank details/);
+ assert.match(approvals,/A second authorized administrator must independently confirm/);
+ assert.doesNotMatch(unavailable,/required release checks|W2 access is currently turned off/);
 });
 test("Imports retain separate source-first five-stage workflow with session CSRF and no authenticator",()=>{
  assert.match(imports,/wizardStep/);
