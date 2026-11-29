@@ -7,7 +7,7 @@
 - Repository: `renivet-frontend`
 - Branch: `epic/REN2-117-v8-w1-w2`
 - Base: `origin/main` at `017e69c80e0555407177c55bab3dea252b323f5e` (fetched 2026-11-29)
-- Current child: REN2-120, W1 identity, membership, roles and permissions; REN2-119 implementation is committed with live-provider acceptance pending.
+- Current child: REN2-123, W2 taxonomy and category management. REN2-119 and REN2-120 implementation is committed with live-provider/security acceptance pending.
 - No code changes, branch changes, or deletions were made in other repositories at activation.
 
 ## Approved design authority
@@ -52,7 +52,7 @@
 
 | Issue | Commit | Validation | State |
 |---|---|---|---|
-| REN2-118 | `e08b223819083bc9d2eb522e61309cfb421c9c1b` | lint/typecheck/tests/build PASS; Playwright shell states PASS | Committed on epic branch |
+| REN2-118 | `e08b223819083bc9d2eb522e61309cfb421c9c1b`, `625f4e54ba916d96868b63328b14cc6ab5a5beb0` | lint/typecheck/tests/build PASS; Playwright shell states and session retry PASS | Shared-shell follow-up is recorded below; API-backed workspace acceptance awaits test environment |
 | REN2-129 | `601079455323e068ef91ea6e151f8fbaccddfba9` | lint/typecheck/tests (266 pass, 6 skipped), `api:check` PASS; DB/Redis integration NOT EXECUTED | In progress; backend branch pushed |
 | REN2-119 | `faa55d4e22a7b6fc92b881d90f048142033c7a26`, `bdaee95fd40595107e12b3e48a5b14a57d6a0296` | lint/typecheck/tests/build and API contract checks PASS; Playwright desktop/mobile PASS | In progress; provider/session evidence pending |
 | REN2-120 | `191bd94` | lint/typecheck/tests (132/132)/build PASS; removed stale unsupported-invitation messaging | In progress; security/responsive acceptance pending |
@@ -117,3 +117,12 @@
 - Removed the stale customer-facing notice claiming invitation APIs were not connected; the real team page uses the existing server-authorized list/invite/revoke APIs. Updated its 404 message to avoid exposing internal implementation status.
 - Added provisional account-use copy for controlled-development registration and regression assertions that internal policy/dependency status is not presented as a UX blocker.
 - `npm run lint`, `npm run typecheck`, `npm test` (132/132), and `npm run build` PASS. Live member/invitation API and cross-brand negative tests await the owner-provided isolated test environment.
+
+
+### REN2-118 session recovery follow-up - 2026-11-29
+
+- A live Playwright pass found internal backend-connection wording and no recovery action in the unavailable-session shell. The shell now gives a user-level retry and a sign-in link that preserves the requested destination; the privileged workspace remains hidden until session verification succeeds.
+- Playwright at 1440x900 and 390x844 verified the unavailable state and retry request. The same-origin session endpoint returned 503 because the backend/test environment is not yet available. The UI remained fail-closed, retry made a new request, and the 390px layout had no horizontal overflow. No browser-side application exception was observed.
+- Screenshots: `evidence/REN2-118-session-recovery-desktop.png` and `evidence/REN2-118-session-recovery-mobile.png`. These document the safe session-unavailable state; they are not taxonomy feature screenshots.
+- Lint, typecheck, full frontend tests (136 passed), production build, and `git diff --check` PASS.
+- REN2-123 taxonomy data/interaction acceptance remains unverified in browser until the owner-provided isolated backend environment is available. Existing backend/API contracts and the no-mock rule remain in force.
