@@ -12,7 +12,7 @@ export function SellerJoinScreen() {
         <div className={styles.mainColumn}>
           <section className={styles.panel}><h2>Who can apply</h2><ul className={styles.eligibility}><li>A business registered in India: proprietorship, partnership, LLP or company.</li><li>You own the brand, or have written permission from the owner to sell it.</li><li>You can tell shoppers what your products are made of and who made them.</li></ul></section>
           <section className={styles.panel}><h2>Start your application</h2><p className={styles.note}>Begin with your business name and the brand name customers know.</p></section>
-          <section className={styles.panel}><h2>What happens next</h2><ol className={styles.timeline}>{steps.map((item, index) => <li key={item}><span>{index + 1}</span><div><strong>{item}</strong>{index === 1 && <small>If information is missing, Renivet will explain what needs to change.</small>}</div></li>)}</ol></section>
+          <section className={styles.panel}><h2>What happens next</h2><ol className={styles.timeline}>{steps.map((item, index) => <li key={item}><span>{index + 1}</span><div><strong>{item}</strong></div></li>)}</ol></section>
         </div>
         <aside className={styles.sideColumn}>
           <section className={styles.ready}><h2>Ready?</h2><p>Start with your business and brand names.</p><Link className={styles.primary} href="/brands/join/application">Start application</Link><p className={styles.signin}>Already started? <Link href="/brands">Open your brands</Link></p></section>

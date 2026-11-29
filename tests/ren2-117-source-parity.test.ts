@@ -46,6 +46,7 @@ test("Public brand application only collects persisted fields and offers account
  assert.match(application,/Create an account/);
  assert.doesNotMatch(sellerJoin,/Bank proof|Private documents are not collected in this preview|documents\.map/);
  assert.match(sellerJoin,/Start with your business and brand names/);
+ assert.doesNotMatch(sellerJoin,/Renivet will explain what needs to change/);
 });
 test("Imports retain separate source-first five-stage workflow with session CSRF and no authenticator",()=>{
  assert.match(imports,/wizardStep/);
