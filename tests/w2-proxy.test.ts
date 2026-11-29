@@ -24,6 +24,20 @@ describe("W2 API proxy allowlist", () => {
     }
   });
 
+  it("maps only the brand-scoped team invitation lifecycle routes", () => {
+    const inviteId = "9a72d5ec-c04e-4a5e-a267-7d5e8349a9bf";
+    const memberId = "c82f9ec7-9b0d-4b24-92f4-7f0ff86c52c1";
+    assert.equal(resolveW2BackendPath(["brands", brandId, "access", "team-v2"], "GET"), `/api/v1/brands/${brandId}/access/team-v2`);
+    assert.equal(resolveW2BackendPath(["brands", brandId, "access", "invitations"], "POST"), `/api/v1/brands/${brandId}/access/invitations`);
+    assert.equal(resolveW2BackendPath(["brands", brandId, "access", "invitations", "accept"], "POST"), `/api/v1/brands/${brandId}/access/invitations/accept`);
+    assert.equal(resolveW2BackendPath(["brands", brandId, "access", "invitations", inviteId, "cancel"], "POST"), `/api/v1/brands/${brandId}/access/invitations/${inviteId}/cancel`);
+    assert.equal(resolveW2BackendPath(["brands", brandId, "access", "team", memberId, "revoke"], "POST"), `/api/v1/brands/${brandId}/access/team/${memberId}/revoke`);
+    assert.equal(resolveW2BackendPath(["brands", brandId, "access", "team-v2"], "POST"), null);
+    assert.equal(resolveW2BackendPath(["brands", brandId, "access", "invitations"], "GET"), null);
+    assert.equal(resolveW2BackendPath(["brands", brandId, "access", "invitations", "not-a-uuid", "cancel"], "POST"), null);
+    assert.equal(resolveW2BackendPath(["brands", brandId, "access", "team", "not-a-uuid", "revoke"], "POST"), null);
+  });
+
   it("maps only the registered category and product draft routes", () => {
     assert.equal(resolveW2BackendPath(["admin", "catalog", "categories", productId, "activate"], "POST"), `/api/v1/admin/catalog/categories/${productId}/activate`);
     assert.equal(resolveW2BackendPath(["brands", brandId, "categories"], "GET"), `/api/v1/brands/${brandId}/categories`);
