@@ -390,7 +390,11 @@ export function RecoveryForm({ nextPath, screenId = "CU-09C" }: { nextPath?: str
   </AuthShell>;
 }
 
-function PhoneVerificationPanel({ csrfToken, initiallyVerified }: { csrfToken: string; initiallyVerified: boolean }) {
+function PhoneVerificationPanel({ csrfToken, initiallyVerified, onVerificationChange }: {
+  csrfToken: string;
+  initiallyVerified: boolean;
+  onVerificationChange: (verified: boolean) => void;
+}) {
   const [phone, setPhone] = useState("");
   const [challengeId, setChallengeId] = useState("");
   const [code, setCode] = useState("");
@@ -407,6 +411,7 @@ function PhoneVerificationPanel({ csrfToken, initiallyVerified }: { csrfToken: s
     try {
       const attached = await setPhoneForVerification(normalizedPhone, csrfToken);
       setPhone(normalizedPhone);
+      onVerificationChange(!attached.verificationRequired);
       if (!attached.verificationRequired) {
         setPhase("verified");
         return;
@@ -428,6 +433,7 @@ function PhoneVerificationPanel({ csrfToken, initiallyVerified }: { csrfToken: s
     setBusy(true);
     try {
       await verifyPhoneChallenge(challengeId, { purpose: "phone_verification", code });
+      onVerificationChange(true);
       setCode(""); setChallengeId(""); setPhase("verified");
     } catch (cause) { setError(messageFor(cause)); }
     finally { setBusy(false); }
@@ -472,13 +478,21 @@ export function AccountSession() {
   const [state, setState] = useState<"loading" | "ready" | "expired" | "error">("loading");
   const [csrf, setCsrf] = useState(""); const [error, setError] = useState("");
   const [account, setAccount] = useState<CurrentSession["account"] | null>(null);
+  const [profile, setProfile] = useState<CurrentSession["profile"]>();
   const [destination, setDestination] = useState<CurrentSession["destination"] | null>(null);
   const [destinationChoiceOpen, setDestinationChoiceOpen] = useState(false);
   const [signOutBusy, setSignOutBusy] = useState(false);
   const [showPhoneSetup, setShowPhoneSetup] = useState(true);
   async function inspect() {
     setState("loading"); setError("");
-    try { const session = await getCurrentSession(); setCsrf(session.csrfToken); setAccount(session.account); setDestination(session.destination); setState("ready"); }
+    try {
+      const session = await getCurrentSession();
+      setCsrf(session.csrfToken);
+      setAccount(session.account);
+      setProfile(session.profile);
+      setDestination(session.destination);
+      setState("ready");
+    }
     catch (cause) {
       if (cause instanceof AuthApiError && cause.status === 401) setState("expired");
       else { setError(messageFor(cause)); setState("error"); }
@@ -504,53 +518,69 @@ export function AccountSession() {
     }
     setDestinationChoiceOpen(true);
   }
-  return <AuthShell screenId="CU-09E" eyebrow="Your account" title="Account & security" description="Manage sign-in and security for the account verified by your current Renivet session.">
+  return <AuthShell screenId="CU-09E" eyebrow="Your account" title="Account & security" description="Manage your verified contacts, current session and workspace access.">
     {state === "loading" && <p className={styles.loading} role="status">Checking your sessionâ€¦</p>}
-    {state === "ready" && account && <div className={styles.form}><p className={styles.successBox} role="status">You are signed in.</p>
-      {error && <FormMessage error={error} status="" />}
-      {account.signInMethod === "phone"
-        ? <section className={styles.subForm} aria-labelledby="phone-sign-in-heading">
-          <hr className={styles.separator} />
-          <h2 className={styles.sectionHeading} id="phone-sign-in-heading">Phone sign-in</h2>
-          <p className={styles.hint}>Your phone number is verified and is used to sign in with a one-time code. You donâ€™t need to add it again here.</p>
-          {account.phoneVerified && <p className={styles.successBox} role="status">Phone number verified</p>}
-        </section>
-        : <>
-          <section className={styles.subForm} aria-labelledby="account-recovery-heading">
+    {state === "ready" && account && <div className={styles.accountSecurityGrid}>
+      <section className={styles.accountSecurityPanel} aria-labelledby="account-contacts-heading">
+        <h2 className={styles.sectionHeading} id="account-contacts-heading">Verified contacts</h2>
+        <dl className={styles.accountContactList}>
+          {profile?.email && <div><dt>Email</dt><dd>{profile.email}</dd></div>}
+          <div><dt>Mobile</dt><dd>{account.phoneVerified ? "Verified" : "Not verified"}</dd></div>
+        </dl>
+        {account.signInMethod === "phone"
+          ? <section className={styles.subForm} aria-labelledby="phone-sign-in-heading">
             <hr className={styles.separator} />
-            <h2 className={styles.sectionHeading} id="account-recovery-heading">Account recovery</h2>
-            <p className={styles.hint}>{account.phoneVerified
-              ? "Reset your password with your verified email. If you canâ€™t access that email, use Phone number on the sign-in page to get back into your account."
-              : "Reset your password with your verified email. If you canâ€™t access that email, add and verify a phone to use SMS sign-in as another way back into your account, or do it later."}</p>
-            <div className={styles.formLinks}>
-              <Link className={styles.link} href="/recover">Reset password with email</Link>
-              {account.phoneVerified
-                ? <p className={styles.hint}>Your phone is verified and can be used for sign-in.</p>
-                : <button className={styles.secondaryButton} type="button" onClick={() => setShowPhoneSetup(current => !current)}>
-                  {showPhoneSetup ? "Hide phone setup" : "Add a phone number"}
-                </button>}
-            </div>
+            <h2 className={styles.sectionHeading} id="phone-sign-in-heading">Phone sign-in</h2>
+            <p className={styles.hint}>Your phone number is verified and is used to sign in with a one-time code. You donâ€™t need to add it again here.</p>
+            {account.phoneVerified && <p className={styles.successBox} role="status">Phone number verified</p>}
           </section>
-          {showPhoneSetup && <PhoneVerificationPanel csrfToken={csrf} initiallyVerified={account.phoneVerified} />}
-        </>}
-      <div className={styles.formLinks}>
-        <button className={styles.secondaryButton} type="button" onClick={doThisLater}>
-          Do this later
-        </button>
-      </div>
-      {destinationChoiceOpen && destination?.kind === "brands" && <section className={styles.subForm} aria-labelledby="brand-destination-heading">
-        <h2 className={styles.sectionHeading} id="brand-destination-heading">Choose a brand workspace</h2>
-        <p className={styles.hint}>Your account has access to more than one approved brand.</p>
+          : <>
+            <section className={styles.subForm} aria-labelledby="account-recovery-heading">
+              <hr className={styles.separator} />
+              <h2 className={styles.sectionHeading} id="account-recovery-heading">Account recovery</h2>
+              <p className={styles.hint}>{account.phoneVerified
+                ? "Reset your password with your verified email. If you canâ€™t access that email, use Phone number on the sign-in page to get back into your account."
+                : "Reset your password with your verified email. If you canâ€™t access that email, add and verify a phone to use SMS sign-in as another way back into your account, or do it later."}</p>
+              <div className={styles.formLinks}>
+                <Link className={styles.link} href="/recover">Reset password with email</Link>
+                {account.phoneVerified
+                  ? <p className={styles.hint}>Your phone is verified and can be used for sign-in.</p>
+                  : <button className={styles.secondaryButton} type="button" onClick={() => setShowPhoneSetup(current => !current)}>
+                    {showPhoneSetup ? "Hide phone setup" : "Add a phone number"}
+                  </button>}
+              </div>
+            </section>
+            {showPhoneSetup && <PhoneVerificationPanel
+              csrfToken={csrf}
+              initiallyVerified={account.phoneVerified}
+              onVerificationChange={(phoneVerified) => setAccount(current => current && { ...current, phoneVerified })}
+            />}
+          </>}
+      </section>
+      <section className={styles.accountSecurityPanel} aria-labelledby="account-session-heading">
+        <h2 className={styles.sectionHeading} id="account-session-heading">Current session</h2>
+        <p className={styles.successBox} role="status">You are signed in.</p>
+        {error && <FormMessage error={error} status="" />}
         <div className={styles.formLinks}>
-          {destination.brands.map((brand) => <button className={styles.secondaryButton} type="button" key={brand.id}
-            onClick={() => { router.replace(`/brands/${encodeURIComponent(brand.id)}/products`); router.refresh(); }}>
-            {brand.name}
-          </button>)}
+          <button className={styles.secondaryButton} type="button" onClick={doThisLater}>
+            Do this later
+          </button>
         </div>
-      </section>}
-      <button className={styles.primaryButton} type="button" onClick={signOut} disabled={signOutBusy}>
-        {signOutBusy ? "Signing outâ€¦" : "Sign out"}
-      </button></div>}
+        {destinationChoiceOpen && destination?.kind === "brands" && <section className={styles.subForm} aria-labelledby="brand-destination-heading">
+          <h2 className={styles.sectionHeading} id="brand-destination-heading">Choose a brand workspace</h2>
+          <p className={styles.hint}>Your account has access to more than one approved brand.</p>
+          <div className={styles.formLinks}>
+            {destination.brands.map((brand) => <button className={styles.secondaryButton} type="button" key={brand.id}
+              onClick={() => { router.replace(`/brands/${encodeURIComponent(brand.id)}/products`); router.refresh(); }}>
+              {brand.name}
+            </button>)}
+          </div>
+        </section>}
+        <button className={styles.primaryButton} type="button" onClick={signOut} disabled={signOutBusy}>
+          {signOutBusy ? "Signing outâ€¦" : "Sign out"}
+        </button>
+      </section>
+    </div>}
     {state === "expired" && <div className={styles.form}><p className={styles.statusBox}>Your session has expired. Sign in to continue.</p><Link className={styles.primaryButton} href="/sign-in">Go to sign in</Link></div>}
     {state === "error" && <div className={styles.form}><FormMessage error={error} status=""/><button className={styles.secondaryButton} type="button" onClick={() => void inspect()}>Try again</button></div>}
   </AuthShell>;
