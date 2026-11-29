@@ -501,7 +501,13 @@ function AttributeEditor({ field, value, disabled, onChange }: {
   if (field.type === "multi_enum") return <div className={styles.fieldWide}><>{label}</><select id={id} multiple value={Array.isArray(value) ? value : []} onChange={(event) => onChange(Array.from(event.target.selectedOptions, (option) => option.value))} disabled={disabled} aria-describedby={descriptionId}>{(field.allowedValues ?? []).map((option) => <option key={option} value={option}>{humanizeCode(option)}</option>)}</select>{description}</div>;
   if (field.type === "measurement") {
     const measurement = value && typeof value === "object" && !Array.isArray(value) ? value as MeasurementValue : null;
-    return <div className={styles.field}><>{label}</><input id={id} value={measurement ? `${measurement.value} ${measurement.unitCode}` : "Not set"} disabled readOnly aria-describedby={descriptionId} /><small id={descriptionId}>The current API schema omits the measurement unit rule. This value is preserved as-is until that contract is available.</small></div>;
+    const unitCode = field.unitCode ?? measurement?.unitCode;
+    return <div className={styles.field}><>{label}</><div className={styles.measurementInput}><input id={id} type="number" inputMode="decimal" step="any" value={measurement?.value ?? ""} disabled={disabled || !unitCode} required={field.required} aria-describedby={descriptionId} onChange={(event) => {
+      const raw = event.currentTarget.value;
+      if (!raw) { onChange(null); return; }
+      const nextValue = Number(raw);
+      onChange(Number.isFinite(nextValue) && unitCode ? { value: nextValue, unitCode } : null);
+    }} /><span aria-hidden="true">{unitCode ?? "Unit"}</span></div><small id={descriptionId}>{unitCode ? `Enter the measurement in ${unitCode}.` : "A unit is required for this category measurement."}</small></div>;
   }
   const inputType = field.type === "integer" || field.type === "decimal" ? "number" : field.type === "date" ? "date" : "text";
   const step = field.type === "integer" ? "1" : field.type === "decimal" ? "any" : undefined;

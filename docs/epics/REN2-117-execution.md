@@ -134,3 +134,11 @@
 - Operations home no longer describes planned work as a pending contract or displays internal approval status. Real service failures still offer retry; session, role and server authorization behavior is unchanged.
 - Added a regression test covering internal blocker copy and inert placeholder controls. Full frontend tests (143/143), lint, typecheck, production build and `git diff --check` PASS. Impeccable detection returned no findings on the edited screens.
 - This copy cleanup does not implement missing bank, privacy-request, inventory-exception or audit APIs. Sensitive evidence policy (REN2-108) and canonical import engine (REN2-44) remain engineering dependencies; no data action is represented as complete in the UI.
+
+
+### REN2-124 typed measurement field follow-up - 2026-11-29
+
+- Category reads now include each schema rule's canonical `unitCode` on list and exact-version endpoints. Frontend measurement inputs accept numeric values in that canonical unit and preserve the backend's typed measurement payload.
+- Backend commit `662a666`; frontend commit pending. No schema migration, new endpoint, or authorization behavior was added. The OpenAPI extension is constrained by an explicit traceability allowlist and test.
+- Backend lint/typecheck, 267 tests (6 skipped), `api:check`, OpenAPI/Postman drift and W2 traceability PASS. Frontend 144 tests, lint, typecheck, production build and `git diff --check` PASS.
+- PostgreSQL/service integration and authenticated browser checks remain NOT EXECUTED pending the owner-provided isolated test environment.

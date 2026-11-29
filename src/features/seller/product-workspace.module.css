@@ -111,3 +111,9 @@
 .formPanel .formActions .primaryButton{min-height:44px;padding:0 22px;font-size:13px}
 .formPanel .error,.formPanel .notice{font-size:13px;line-height:1.6}
 .formPanel .field input:focus-visible,.formPanel .fieldWide input:focus-visible,.formPanel .fieldWide select:focus-visible{outline:3px solid #9ac6ad;outline-offset:2px}
+
+
+/* REN2-124: keep the schema's canonical measurement unit visible beside its value. */
+.measurementInput { display:flex; align-items:center; gap:10px; }
+.measurementInput input { min-width:0; flex:1; }
+.measurementInput span { color:var(--muted); font-size:13px; font-weight:650; }
