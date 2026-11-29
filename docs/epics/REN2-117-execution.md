@@ -68,3 +68,22 @@
 ![Operations shell at mobile width](evidence/REN2-118-operations-mobile.png)
 
 ![Keyboard-accessible mobile navigation drawer](evidence/REN2-118-operations-mobile-menu.png)
+
+### REN2-119 validation — 2026-11-29 (partial; API contract gap)
+
+- Live Linear scope reviewed; REN2-119 remains Backlog and is not marked complete.
+- Current W1 generated OpenAPI/backend identity implementation supports phone login/registration and email verification/password recovery, but exposes no email OTP sign-in purpose. Email OTP login cannot be connected safely without an approved backend contract and implementation. Email/password and phone OTP continue to use the existing typed adapters; no simulated auth or privilege change was introduced.
+- Customer sign-in, registration and verification screens now use the V8 Phase 9.2 editorial authentication shell with the approved `w3-editorial.jpg` asset copied into the local public image bundle. Staff and account management shell routing remains outside this change.
+- `npm run lint` — PASS; `npm run build` — PASS; `npm run typecheck` — PASS; `npm test` — PASS, 130/130.
+- Playwright production render — PASS at 1440×1000 and 390×844; screenshots recorded below. Editorial asset was visibly rendered at desktop; mobile layout stacks with no editorial panel. Console had the expected unavailable backend auth request (503) and a missing favicon 404; no frontend runtime exception observed. Authenticated session and OTP delivery evidence NOT EXECUTED because no backend/provider environment is available.
+
+#### Browser evidence
+
+![V8 customer sign-in at desktop width](evidence/REN2-119-sign-in-desktop.png)
+
+![V8 customer sign-in at mobile width](evidence/REN2-119-sign-in-mobile.png)
+
+#### Remaining child acceptance
+
+- Backend contract/implementation for email OTP sign-in is absent from current OpenAPI and backend purpose allowlist. Resolve the API prerequisite before claiming REN2-119 complete.
+- Live-provider delivery, negative API/replay/rate-limit behavior, destination-preserving authenticated session and keyboard/autofill evidence remain pending an authorized service environment and supported flow.
