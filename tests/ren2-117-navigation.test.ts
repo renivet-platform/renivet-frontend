@@ -26,7 +26,10 @@ test("admin navigation maps directly to registered review routes", () => {
   assert.ok(items.some((item) => item.label === "Staff & access" && item.href === "/operations/staff"));
   assert.ok(items.some((item) => item.label === "Taxonomy" && item.href === "/taxonomy" && !item.active));
   assert.ok(items.every((item) => !item.href.startsWith("/brands/")));
-  assert.deepEqual(mobileWorkspaceLinks("admin", items).map((item) => item.label), ["Home", "Product quality", "Brand applications", "Inventory exceptions"]);
+  assert.deepEqual(mobileWorkspaceLinks("admin", items).map((item) => item.label), ["Home", "Product quality", "Brand applications", "Taxonomy"]);
+  for (const path of ["/operations/bank", "/operations/exceptions", "/operations/privacy"]) {
+    assert.ok(items.every((item) => item.href !== path));
+  }
 });
 
 test("brand approval routes highlight the brand applications destination", () => {

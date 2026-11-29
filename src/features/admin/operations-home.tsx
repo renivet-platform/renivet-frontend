@@ -49,53 +49,38 @@ export function OperationsHome() {
     if (currentRequest !== requestId.current) return;
     setCards(baseCards.map((card, index) => {
       const result = results[index]!;
-      return result.status === "fulfilled"
-        ? { ...card, state: "ready", returned: Array.isArray(result.value.items) ? result.value.items.length : 0 }
-        : { ...card, state: "error", error: safeError(result.reason) };
+      if (result.status === "rejected") {
+        return { ...card, state: "error", error: safeError(result.reason) };
+      }
+      if (!Array.isArray(result.value?.items)) {
+        return { ...card, state: "error", error: "The queue could not be loaded." };
+      }
+      return { ...card, state: "ready", returned: result.value.items.length };
     }));
   }, []);
 
   useEffect(() => { void load(); return () => { requestId.current += 1; }; }, [load]);
 
-  // Keep the approved AD-02 queue order and source counts only from service responses.
-  const orderedCards = [
-    cards.find(card => card.id === "applications")!,
-    { id:"bank", title:"Bank verification", description:"Review payout account records.", href:"/operations/bank", state:"unavailable" as const },
-    cards.find(card => card.id === "quality")!,
-    cards.find(card => card.id === "claims")!,
-    cards.find(card => card.id === "pricing")!,
-    cards.find(card => card.id === "publishing")!,
-    { id:"exceptions", title:"Inventory exceptions", description:"Review inventory records.", href:"/operations/exceptions", state:"unavailable" as const },
-    cards.find(card => card.id === "taxonomy")!,
-  ];
-
   return <main className={styles.page} aria-labelledby="operations-home-title" data-screen-id="AD-02">
     <header className={styles.header}>
-      <div><h1 id="operations-home-title">Operations home</h1><p>Review queues and the work requiring attention. Counts come from Renivet services, not demonstration data.</p></div>
+      <div><h1 id="operations-home-title">Operations home</h1><p>Review brand applications and catalogue changes.</p></div>
       <button className={styles.refresh} type="button" onClick={() => void load()}>Refresh queues</button>
     </header>
     {sessionError && <p className={styles.error} role="alert">{sessionError}</p>}
     <section className={styles.grid} aria-label="Operations queues" aria-live="polite">
-      {orderedCards.map(card => {
-        const count = card.state === "ready" && "returned" in card ? card.returned : null;
+      {cards.map(card => {
+        const count = card.state === "ready" ? card.returned : undefined;
         return <article className={styles.card} key={card.id}>
-          <strong className={styles.metric}>{count ?? "—"}</strong>
           <h2>{card.title}</h2>
-          {card.state === "unavailable"
-            ? <p className={styles.state}>Open this area to continue.</p>
-            : card.state === "loading"
-              ? <p className={styles.state} role="status">Checking backend queue…</p>
-              : card.state === "error"
-                ? <p className={styles.error} role="status">{"error" in card ? card.error : "The queue is unavailable."}</p>
-                : <p className={styles.state}>{count === 0 ? "No records returned by this API." : "Records returned by this API page."}</p>}
+          <p>{card.description}</p>
+          {count !== undefined && <p className={styles.state}>
+            {count === 0 ? "No records to review." : <><strong className={styles.metric}>{count}</strong> on the first page</>}
+          </p>}
+          {card.state === "loading" && <p className={styles.state}>Loading queue…</p>}
+          {card.state === "error" && <p className={styles.error}>{card.error}</p>}
           <Link href={card.href}>Open {card.title.toLowerCase()} <span aria-hidden="true">→</span></Link>
         </article>;
       })}
-    </section>
-    <section className={styles.activity} aria-labelledby="activity-title">
-      <h2 id="activity-title">Recent activity</h2>
-      <p>Choose a review queue above to continue.</p>
-      <Link href="/brand-approvals">Open brand applications</Link>
     </section>
   </main>;
 }

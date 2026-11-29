@@ -14,6 +14,7 @@ test('active privacy pages do not show internal implementation blockers or prete
 
 test('operations home keeps implementation status out of customer-facing queue copy', () => {
   assert.doesNotMatch(operations, /Not connected|Contract pending|API is pending approval|backend contract|not yet been approved|Some operations are still gated|unavailable workflows/i);
+  assert.doesNotMatch(operations, /\/operations\/(?:bank|exceptions|privacy)|Recent activity/);
 });
 
 test('admin review routes do not expose internal API or policy blockers in the interface', () => {

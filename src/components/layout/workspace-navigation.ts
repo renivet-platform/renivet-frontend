@@ -13,16 +13,13 @@ const sellerLinks: Array<[string, string, WorkspaceGroup]> = [
 const adminLinks: Array<[string, string, WorkspaceGroup]> = [
   ["Home", "/operations", "home"],
   ["Brand applications", "/brand-approvals", "queues"],
-  ["Bank verification", "/operations/bank", "queues"],
   ["Product quality", "/operations/quality", "queues"],
   ["Claims & evidence", "/operations/claims", "queues"],
   ["Pricing", "/operations/pricing", "queues"],
   ["Publishing", "/operations/publishing", "queues"],
   ["Taxonomy", "/taxonomy", "platform"],
-  ["Inventory exceptions", "/operations/exceptions", "platform"],
   ["Staff & access", "/operations/staff", "platform"],
   ["Audit log", "/operations/audit", "platform"],
-  ["Privacy requests", "/operations/privacy", "platform"],
 ];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -48,6 +45,6 @@ export function buildWorkspaceNavigation(role: "seller" | "admin", pathname: str
 }
 
 export function mobileWorkspaceLinks(role: "seller" | "admin", items: WorkspaceNavigationItem[]) {
-  const labels = role === "seller" ? ["Home", "Products", "Inventory", "Imports"] : ["Home", "Product quality", "Brand applications", "Inventory exceptions"];
+  const labels = role === "seller" ? ["Home", "Products", "Inventory", "Imports"] : ["Home", "Product quality", "Brand applications", "Taxonomy"];
   return labels.map((label) => items.find((item) => item.label === label)).filter((item): item is WorkspaceNavigationItem => Boolean(item));
 }
