@@ -7,7 +7,7 @@
 - Repository: `renivet-frontend`
 - Branch: `epic/REN2-117-v8-w1-w2`
 - Base: `origin/main` at `017e69c80e0555407177c55bab3dea252b323f5e` (fetched 2026-11-29)
-- Current child: REN2-118, shared V8 design system and responsive layouts.
+- Current child: REN2-119, W1 unified mobile/email authentication; REN2-118 foundation is committed.
 - No code changes, branch changes, or deletions were made in other repositories at activation.
 
 ## Approved design authority
@@ -23,22 +23,25 @@
 | Sequence | Issue | Slice | Repository | Current gate |
 |---:|---|---|---|---|
 | 1 | REN2-118 | Shared V8 design system and responsive layouts | frontend | Eligible |
-| 2 | REN2-119 | W1 unified mobile/email authentication | frontend | After 118; backend prerequisites REN2-23/110 are on main |
-| 3 | REN2-120 | W1 identity, membership, roles and permissions | frontend | After 119; backend prerequisites REN2-26/27 are on main |
-| 4 | REN2-121 | W2 public brand onboarding and application draft | frontend, backend only if API gap is verified | After 120; REN2-53/55 are on backend main |
-| 5 | REN2-122 | W2 application review, documents and bank verification | frontend, backend only if API gap is verified | Blocked by REN2-108 retention/asset policy |
-| 6 | REN2-123 | W2 taxonomy and category management | frontend | After 120; verify REN2-56/58/59 on backend main |
-| 7 | REN2-124 | W2 product creation, variants and revisions | frontend | After 123; REN2-60/61/62/63/70/71/73 on backend main |
-| 8 | REN2-125 | W2 pricing, media and sustainability | frontend | After 124; REN2-64–69 on backend main |
-| 9 | REN2-126 | W2 bulk imports and recovery | frontend, backend only if API gap is verified | Blocked by REN2-44; REN2-76/79 on backend main |
-| 10 | REN2-127 | W2 inventory and reconciliation | frontend | After 126; REN2-83/87/88 on backend main; do not enable inventory gates |
-| 11 | REN2-128 | Integrated functional, security and visual acceptance | all changed runtime repos | Waits for 118–127 and REN2-102/103/104/107 |
+| 2 | REN2-129 | W1 verified-email OTP sign-in API | backend | After REN2-22/23; branch pushed; provider verification pending |
+| 3 | REN2-130 | Email-only registration consent/evidence policy | owner/product/privacy decision | Blocks registration portion of 119; unresolved |
+| 4 | REN2-119 | W1 unified mobile/email authentication | frontend | After 118/129; registration gated by 130 |
+| 5 | REN2-120 | W1 identity, membership, roles and permissions | frontend | After 119; backend prerequisites REN2-26/27 are on main |
+| 6 | REN2-121 | W2 public brand onboarding and application draft | frontend, backend only if API gap is verified | After 120; REN2-53/55 are on backend main |
+| 7 | REN2-122 | W2 application review, documents and bank verification | frontend, backend only if API gap is verified | Blocked by REN2-108 retention/asset policy |
+| 8 | REN2-123 | W2 taxonomy and category management | frontend | After 120; verify REN2-56/58/59 on backend main |
+| 9 | REN2-124 | W2 product creation, variants and revisions | frontend | After 123; REN2-60/61/62/63/70/71/73 on backend main |
+| 10 | REN2-125 | W2 pricing, media and sustainability | frontend | After 124; REN2-64–69 on backend main |
+| 11 | REN2-126 | W2 bulk imports and recovery | frontend, backend only if API gap is verified | Blocked by REN2-44; REN2-76/79 on backend main |
+| 12 | REN2-127 | W2 inventory and reconciliation | frontend | After 126; REN2-83/87/88 on backend main; do not enable inventory gates |
+| 13 | REN2-128 | Integrated functional, security and visual acceptance | all changed runtime repos | Waits for 118–127 and REN2-102/103/104/107 |
 
 ## Preflight risks and boundaries
 
 - Epic governance PRs are merged: Engineering OS #20, frontend #25, backend #49, Python services #19. Current `origin/main` `AGENTS.md` files in the relevant runtime/OS repositories contain the opt-in protocol.
 - REN2-108 remains Todo and blocks the document/evidence/bank review slice. Do not invent retention, signed-asset access or legal-hold rules.
 - REN2-44 remains Todo and blocks the canonical import-engine slice. Do not fabricate unsupported import operations.
+- REN2-130 is an owner/product/privacy decision for email-only registration consent wording, evidence, and retention. Do not infer legal or retention policy.
 - REN2-102, REN2-103, REN2-104 and REN2-107 are open final acceptance/governance prerequisites. No readiness claim until evidence is complete.
 - Engineering OS has no `origin/staging` ref. A local untracked `renivet-staging.dump` was observed and preserved.
 - Frontend/backend staging refs have different histories from main but their checked-out trees match main at preflight; no staging commits or working files were discarded.
@@ -49,7 +52,9 @@
 
 | Issue | Commit | Validation | State |
 |---|---|---|---|
-| REN2-118 | Pending | lint/typecheck/tests/build PASS; Playwright shell states PASS | In progress |
+| REN2-118 | `e08b223819083bc9d2eb522e61309cfb421c9c1b` | lint/typecheck/tests/build PASS; Playwright shell states PASS | Committed on epic branch |
+| REN2-129 | `601079455323e068ef91ea6e151f8fbaccddfba9` | lint/typecheck/tests (266 pass, 6 skipped), `api:check` PASS; DB/Redis integration NOT EXECUTED | In progress; backend branch pushed |
+| REN2-119 | `faa55d4e22a7b6fc92b881d90f048142033c7a26` plus working changes | lint/typecheck/tests (131/131)/build PASS; email OTP contract tests PASS; Playwright desktop/mobile PASS | In progress; provider/session evidence pending |
 
 ### REN2-118 validation — 2026-11-29
 
@@ -87,3 +92,21 @@
 
 - Backend contract/implementation for email OTP sign-in is absent from current OpenAPI and backend purpose allowlist. Resolve the API prerequisite before claiming REN2-119 complete.
 - Live-provider delivery, negative API/replay/rate-limit behavior, destination-preserving authenticated session and keyboard/autofill evidence remain pending an authorized service environment and supported flow.
+
+### REN2-129 backend validation - 2026-11-29
+
+- Purpose-bound email-login OTP issue/verify contract added to OpenAPI, generated types, backend implementation and the local Postman collection. Existing verified accounts only; no schema migration.
+- Lint, typecheck, backend tests (266 passed; 6 skipped), and `npm run api:check` PASS.
+- Disposable PostgreSQL/Redis integration NOT EXECUTED because no isolated service environment was configured; no shared Docker data was touched. Live provider delivery/session acceptance NOT EXECUTED.
+
+### REN2-119 email OTP integration - 2026-11-29
+
+- Real email OTP challenge and verification wired through the branch-aligned backend contract; email/password and phone OTP paths remain available. No mocked success/session was added. Registration consent policy remains blocked by REN2-130.
+- Lint, typecheck, full frontend tests (131/131), production build, typed API contract tests and desktop/mobile Playwright layout checks PASS. Mobile viewport 390px had no horizontal overflow.
+- Backend/provider unavailable to the browser, so challenge delivery, verified session, replay/rate-limit and live destination preservation remain NOT EXECUTED.
+
+#### Updated browser evidence
+
+![V8 email OTP sign-in at desktop width](evidence/REN2-119-email-otp-desktop.png)
+
+![V8 email OTP sign-in at mobile width](evidence/REN2-119-email-otp-mobile.png)

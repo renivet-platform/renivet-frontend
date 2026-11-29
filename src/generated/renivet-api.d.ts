@@ -114,8 +114,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Request a verification, phone registration/sign-in, or recovery challenge
-         * @description Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires complete SMTP configuration; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22 and REN2-23; phone-only registration: REN2-110.
+         * Request a verification, email/phone sign-in, phone registration, or recovery challenge
+         * @description Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. email_login is available only for active accounts with an already verified email; unknown/ineligible addresses receive a neutral accepted response with no usable challenge. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires a configured purpose-compatible transactional adapter; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22, REN2-23, REN2-129; phone-only registration: REN2-110.
          */
         post: operations["createOtpChallenge"];
         delete?: never;
@@ -272,6 +272,106 @@ export interface paths {
         get: operations["listBrandTeamPermissions"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/access-audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read append-only security events with global administrator authorization */
+        get: operations["listPlatformAccessAudit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/access/team-v2": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read real brand members and invited staff in owner-friendly presentation */
+        get: operations["getBrandTeamMembersWithInvitations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/access/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a seven-day invitation to a limited brand role */
+        post: operations["inviteBrandTeamMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/access/invitations/{invitationId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelBrandTeamInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/access/team/{userId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["revokeBrandTeamMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brands/{brandId}/access/invitations/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verified invited email accepts scoped role after sign-in */
+        post: operations["acceptBrandTeamInvitation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1017,6 +1117,27 @@ export interface paths {
         patch: operations["updateProductMediaLink"];
         trace?: never;
     };
+    "/api/v1/brands/{brandId}/product-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List brand-scoped persisted import jobs in descending creation order */
+        get: operations["listBrandCatalogImportBatches"];
+        put?: never;
+        /**
+         * Stage a brand-owned catalog import batch
+         * @description Verifies and parses the private uploaded source, stores normalized rows and row-level errors in an immutable batch, and does not write product or stock records.
+         */
+        post: operations["createCatalogImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/brands/{brandId}/product-imports/uploads": {
         parameters: {
             query?: never;
@@ -1048,26 +1169,6 @@ export interface paths {
         /** Store a local development import source privately */
         put: operations["putLocalCatalogImportUpload"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/brands/{brandId}/product-imports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Stage a brand-owned catalog import batch
-         * @description Verifies and parses the private uploaded source, stores normalized rows and row-level errors in an immutable batch, and does not write product or stock records.
-         */
-        post: operations["createCatalogImport"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1171,7 +1272,7 @@ export interface components {
              */
             email: string;
             /**
-             * @description An 8–128 character passphrase. No composition rule is imposed.
+             * @description New accounts require a 15–128 character passphrase. Existing accounts may still sign in with older credentials.
              * @example synthetic example passphrase only
              */
             password: string;
@@ -1294,7 +1395,7 @@ export interface components {
              * @example email_verification
              * @enum {string}
              */
-            purpose: "email_verification" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
+            purpose: "email_verification" | "email_login" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
             /**
              * @description Email address or E.164 phone number. The requested channel and purpose must match.
              * @example buyer@example.test
@@ -1319,14 +1420,14 @@ export interface components {
              * @example email_verification
              * @enum {string}
              */
-            purpose: "email_verification" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
+            purpose: "email_verification" | "email_login" | "phone_verification" | "phone_login" | "phone_registration" | "password_recovery";
             /**
              * @description Six-digit synthetic example. Real codes are delivered out of band.
              * @example 123456
              */
             code: string;
             /**
-             * @description Required only for password_recovery; accepted as an 8–128 character passphrase and stored only as an Argon2id hash.
+             * @description Required only for password_recovery; accepted as a 15–128 character passphrase and stored only as an Argon2id hash.
              * @example synthetic replacement passphrase
              */
             newPassword?: string;
@@ -1549,6 +1650,10 @@ export interface components {
             brandId: string;
             styleCode: string;
             title: string;
+            /** Format: uuid */
+            categoryId?: string | null;
+            /** Format: date-time */
+            updatedAt?: string;
             /** @enum {string} */
             publicationState: "DRAFT" | "INCOMPLETE" | "PENDING_REVIEW" | "APPROVED" | "PUBLISHED" | "RE_REVIEW" | "REJECTED" | "RESTRICTED" | "ARCHIVED";
             contentVersion: number;
@@ -2513,6 +2618,125 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPlatformAccessAudit: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getBrandTeamMembersWithInvitations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    inviteBrandTeamMember: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-csrf-token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelBrandTeamInvitation: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-csrf-token": string;
+            };
+            path: {
+                invitationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revokeBrandTeamMember: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-csrf-token": string;
+            };
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    acceptBrandTeamInvitation: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-csrf-token": string;
+            };
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3840,6 +4064,7 @@ export interface operations {
                                 [key: string]: string;
                             };
                             variantState: string;
+                            rowVersion: number;
                             priceVersions?: components["schemas"]["PriceVersionModel"][];
                             mediaLinks?: components["schemas"]["MediaLinkModel"][];
                         }[];
@@ -6491,6 +6716,163 @@ export interface operations {
             };
         };
     };
+    listBrandCatalogImportBatches: {
+        parameters: {
+            query: {
+                cursor: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createCatalogImport: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                brandId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    sourceKind: "RENIVET_CSV" | "RENIVET_XLSX" | "SHOPIFY_CSV" | "UNIWARE_CSV" | "GENERIC_CSV";
+                    /** Format: date-time */
+                    sourceAsOf: string;
+                    /** Format: uuid */
+                    fileUploadId: string;
+                    /** @enum {string} */
+                    mode: "CREATE_ONLY" | "UPDATE_MATCHED" | "SKIP_EXISTING" | "REVIEW_CONFLICT";
+                };
+            };
+        };
+        responses: {
+            /** @description Import batch accepted for review. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        batchId: string;
+                        /** @constant */
+                        status: "RECEIVED";
+                    };
+                };
+            };
+            /** @description Authentication is required. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        message: string;
+                        requestId: string;
+                        details?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Brand permission, MFA, or CSRF denied. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        message: string;
+                        requestId: string;
+                        details?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Upload is not accessible. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        message: string;
+                        requestId: string;
+                        details?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Upload was already consumed, expired, or conflicts with this request. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        message: string;
+                        requestId: string;
+                        details?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description File metadata or content is invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        message: string;
+                        requestId: string;
+                        details?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            /** @description Storage or database is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                        message: string;
+                        requestId: string;
+                        details?: {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+    };
     beginCatalogImportUpload: {
         parameters: {
             query?: never;
@@ -6657,144 +7039,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    createCatalogImport: {
-        parameters: {
-            query?: never;
-            header: {
-                "Idempotency-Key": string;
-            };
-            path: {
-                brandId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    sourceKind: "RENIVET_CSV" | "RENIVET_XLSX" | "SHOPIFY_CSV" | "UNIWARE_CSV" | "GENERIC_CSV";
-                    /** Format: date-time */
-                    sourceAsOf: string;
-                    /** Format: uuid */
-                    fileUploadId: string;
-                    /** @enum {string} */
-                    mode: "CREATE_ONLY" | "UPDATE_MATCHED" | "SKIP_EXISTING" | "REVIEW_CONFLICT";
-                };
-            };
-        };
-        responses: {
-            /** @description Import batch accepted for review. */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        batchId: string;
-                        /** @constant */
-                        status: "RECEIVED";
-                    };
-                };
-            };
-            /** @description Authentication is required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        code: string;
-                        message: string;
-                        requestId: string;
-                        details?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Brand permission, MFA, or CSRF denied. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        code: string;
-                        message: string;
-                        requestId: string;
-                        details?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Upload is not accessible. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        code: string;
-                        message: string;
-                        requestId: string;
-                        details?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Upload was already consumed, expired, or conflicts with this request. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        code: string;
-                        message: string;
-                        requestId: string;
-                        details?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description File metadata or content is invalid. */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        code: string;
-                        message: string;
-                        requestId: string;
-                        details?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
-            };
-            /** @description Storage or database is unavailable. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        code: string;
-                        message: string;
-                        requestId: string;
-                        details?: {
-                            [key: string]: unknown;
-                        };
-                    };
-                };
             };
         };
     };

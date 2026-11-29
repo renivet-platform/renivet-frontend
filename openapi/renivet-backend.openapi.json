@@ -514,7 +514,7 @@
     },
     "/api/v1/auth/challenges": {
       "post": {
-        "description": "Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires complete SMTP configuration; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22 and REN2-23; phone-only registration: REN2-110.",
+        "description": "Public operation with no authentication or permission requirement. Creates a short-lived one-use challenge for an eligible contact and purpose. email_login is available only for active accounts with an already verified email; unknown/ineligible addresses receive a neutral accepted response with no usable challenge. phone_registration creates a pending, passwordless phone account and activates it plus creates a first-party session only after correct verification. Existing/ineligible phone numbers receive a neutral accepted response and no usable registration challenge. phone_login is available only for active accounts with an already verified phone. Password recovery is available only to an active account with verified email and an active password credential. Email requires a configured purpose-compatible transactional adapter; phone requires complete Fast2SMS DLT configuration. Missing provider configuration sends no message. Verification: REN2-22, REN2-23, REN2-129; phone-only registration: REN2-110.",
         "operationId": "createOtpChallenge",
         "parameters": [],
         "requestBody": {
@@ -579,7 +579,7 @@
             }
           }
         },
-        "summary": "Request a verification, phone registration/sign-in, or recovery challenge",
+        "summary": "Request a verification, email/phone sign-in, phone registration, or recovery challenge",
         "tags": [
           "Otp"
         ]
@@ -1348,6 +1348,211 @@
         "x-renivet-implementation-wave": "W1"
       }
     },
+    "/api/v1/admin/access-audit": {
+      "get": {
+        "operationId": "listPlatformAccessAudit",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Read append-only security events with global administrator authorization",
+        "tags": [
+          "Access audit"
+        ],
+        "x-renivet-implementation-wave": "W1"
+      }
+    },
+    "/api/v1/brands/{brandId}/access/team-v2": {
+      "get": {
+        "operationId": "getBrandTeamMembersWithInvitations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Read real brand members and invited staff in owner-friendly presentation",
+        "tags": [
+          "Brand team"
+        ],
+        "x-renivet-implementation-wave": "W1"
+      }
+    },
+    "/api/v1/brands/{brandId}/access/invitations": {
+      "post": {
+        "operationId": "inviteBrandTeamMember",
+        "parameters": [
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Send a seven-day invitation to a limited brand role",
+        "tags": [
+          "Brand team"
+        ],
+        "x-renivet-implementation-wave": "W1"
+      }
+    },
+    "/api/v1/brands/{brandId}/access/invitations/{invitationId}/cancel": {
+      "post": {
+        "operationId": "cancelBrandTeamInvitation",
+        "parameters": [
+          {
+            "name": "invitationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Brand team"
+        ],
+        "x-renivet-implementation-wave": "W1"
+      }
+    },
+    "/api/v1/brands/{brandId}/access/team/{userId}/revoke": {
+      "post": {
+        "operationId": "revokeBrandTeamMember",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "Brand team"
+        ],
+        "x-renivet-implementation-wave": "W1"
+      }
+    },
+    "/api/v1/brands/{brandId}/access/invitations/accept": {
+      "post": {
+        "operationId": "acceptBrandTeamInvitation",
+        "parameters": [
+          {
+            "name": "brandId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-csrf-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "Verified invited email accepts scoped role after sign-in",
+        "tags": [
+          "Brand team"
+        ],
+        "x-renivet-implementation-wave": "W1"
+      }
+    },
     "/api/v1/admin/brands/{brandId}/products/{productId}/review": {
       "post": {
         "description": "Requires a global W1 catalog.review grant, recent MFA, session-bound CSRF and an idempotency key. The frozen revision and row version are compared by the transaction.",
@@ -1439,8 +1644,8 @@
         ],
         "x-renivet-implementation-wave": "W1",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-mfa-required": true,
         "x-renivet-permission": "catalog.review"
@@ -1524,8 +1729,8 @@
         ],
         "x-renivet-implementation-wave": "W1",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-mfa-required": true,
         "x-renivet-permission": "catalog.publish"
@@ -1610,8 +1815,8 @@
         ],
         "x-renivet-implementation-wave": "W1",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-mfa-required": true,
         "x-renivet-permission": "catalog.restrict"
@@ -1696,8 +1901,8 @@
         ],
         "x-renivet-implementation-wave": "W1",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-mfa-required": true,
         "x-renivet-permission": "catalog.restrict"
@@ -2180,8 +2385,8 @@
         ],
         "x-renivet-implementation-wave": "W1",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-mfa-required": true,
         "x-renivet-permission": "brand_membership.review"
@@ -2372,8 +2577,8 @@
         "x-renivet-guard": "platform-global-admin",
         "x-renivet-implementation-wave": "W2",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-mfa-required": true,
         "x-renivet-permission": "taxonomy.manage"
@@ -2519,8 +2724,8 @@
         "x-renivet-guard": "platform-global-admin",
         "x-renivet-implementation-wave": "W2",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-mfa-required": true,
         "x-renivet-permission": "taxonomy.approve"
@@ -2646,8 +2851,8 @@
         "x-renivet-guard": "platform-global-admin",
         "x-renivet-implementation-wave": "W2",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-mfa-required": true,
         "x-renivet-permission": "taxonomy.manage"
@@ -3835,7 +4040,8 @@
                               "brandId",
                               "sku",
                               "options",
-                              "variantState"
+                              "variantState",
+                              "rowVersion"
                             ],
                             "properties": {
                               "id": {
@@ -3861,6 +4067,10 @@
                               },
                               "variantState": {
                                 "type": "string"
+                              },
+                              "rowVersion": {
+                                "type": "integer",
+                                "minimum": 1
                               },
                               "priceVersions": {
                                 "type": "array",
@@ -6400,8 +6610,8 @@
         "x-renivet-guard": "platform-global-admin",
         "x-renivet-implementation-wave": "W2",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-mfa-required": true,
         "x-renivet-permission": "pricing.approve"
@@ -7429,8 +7639,8 @@
         "x-renivet-guard": "platform-global-admin",
         "x-renivet-implementation-wave": "W2",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-mfa-required": true,
         "x-renivet-permission": "catalog.review"
@@ -7733,8 +7943,8 @@
         "x-renivet-csrf-policy": "W1 session-bound X-CSRF-Token, allowlisted Origin, and Sec-Fetch-Site same-origin validation required; MFA step-up and live media.write permission are required.",
         "x-renivet-implementation-wave": "W2",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-permission": "media.write",
         "x-renivet-security-review": [
@@ -8089,8 +8299,8 @@
         "x-renivet-guard": "brand",
         "x-renivet-implementation-wave": "W2",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-permission": "catalog.write"
       }
@@ -9511,6 +9721,327 @@
         "x-renivet-permission": "catalog.write"
       }
     },
+    "/api/v1/brands/{brandId}/product-imports": {
+      "get": {
+        "operationId": "listBrandCatalogImportBatches",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "renivetSession": []
+          }
+        ],
+        "summary": "List brand-scoped persisted import jobs in descending creation order",
+        "tags": [
+          "Catalogue imports"
+        ]
+      },
+      "post": {
+        "description": "Verifies and parses the private uploaded source, stores normalized rows and row-level errors in an immutable batch, and does not write product or stock records.",
+        "operationId": "createCatalogImport",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "brandId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sourceKind",
+                  "sourceAsOf",
+                  "fileUploadId",
+                  "mode"
+                ],
+                "properties": {
+                  "sourceKind": {
+                    "type": "string",
+                    "enum": [
+                      "RENIVET_CSV",
+                      "RENIVET_XLSX",
+                      "SHOPIFY_CSV",
+                      "UNIWARE_CSV",
+                      "GENERIC_CSV"
+                    ]
+                  },
+                  "sourceAsOf": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "fileUploadId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "CREATE_ONLY",
+                      "UPDATE_MATCHED",
+                      "SKIP_EXISTING",
+                      "REVIEW_CONFLICT"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Import batch accepted for review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "batchId",
+                    "status"
+                  ],
+                  "properties": {
+                    "batchId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "const": "RECEIVED"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Brand permission, MFA, or CSRF denied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Upload is not accessible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Upload was already consumed, expired, or conflicts with this request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "File metadata or content is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage or database is unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "message",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "details": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Stage a brand-owned catalog import batch",
+        "tags": [
+          "Imports"
+        ],
+        "x-renivet-csrf-policy": "W1 session-bound X-CSRF-Token, allowlisted Origin, and Sec-Fetch-Site same-origin validation required; imports.write permission and MFA step-up are required.",
+        "x-renivet-implementation-wave": "W2",
+        "x-renivet-mfa-enforcement": {
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
+        },
+        "x-renivet-permission": "imports.write"
+      }
+    },
     "/api/v1/brands/{brandId}/product-imports/uploads": {
       "post": {
         "description": "Creates a brand-bound, short-lived capability for CSV/XLSX source files. MEDIA_ZIP upload is gated and returns MEDIA_ZIP_IMPORT_INACTIVE until runtime evidence gates and owner activation are complete.",
@@ -9825,8 +10356,8 @@
         "x-renivet-csrf-policy": "W1 session-bound X-CSRF-Token, allowlisted Origin, and Sec-Fetch-Site same-origin validation required; imports.write permission and MFA step-up are required.",
         "x-renivet-implementation-wave": "W2",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-permission": "imports.write"
       }
@@ -9898,300 +10429,6 @@
         "tags": [
           "Imports"
         ]
-      }
-    },
-    "/api/v1/brands/{brandId}/product-imports": {
-      "post": {
-        "description": "Verifies and parses the private uploaded source, stores normalized rows and row-level errors in an immutable batch, and does not write product or stock records.",
-        "operationId": "createCatalogImport",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            }
-          },
-          {
-            "name": "brandId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "sourceKind",
-                  "sourceAsOf",
-                  "fileUploadId",
-                  "mode"
-                ],
-                "properties": {
-                  "sourceKind": {
-                    "type": "string",
-                    "enum": [
-                      "RENIVET_CSV",
-                      "RENIVET_XLSX",
-                      "SHOPIFY_CSV",
-                      "UNIWARE_CSV",
-                      "GENERIC_CSV"
-                    ]
-                  },
-                  "sourceAsOf": {
-                    "type": "string",
-                    "format": "date-time"
-                  },
-                  "fileUploadId": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
-                  "mode": {
-                    "type": "string",
-                    "enum": [
-                      "CREATE_ONLY",
-                      "UPDATE_MATCHED",
-                      "SKIP_EXISTING",
-                      "REVIEW_CONFLICT"
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "Import batch accepted for review.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "batchId",
-                    "status"
-                  ],
-                  "properties": {
-                    "batchId": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "status": {
-                      "type": "string",
-                      "const": "RECEIVED"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication is required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "code",
-                    "message",
-                    "requestId"
-                  ],
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string"
-                    },
-                    "details": {
-                      "type": "object",
-                      "additionalProperties": true
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Brand permission, MFA, or CSRF denied.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "code",
-                    "message",
-                    "requestId"
-                  ],
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string"
-                    },
-                    "details": {
-                      "type": "object",
-                      "additionalProperties": true
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Upload is not accessible.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "code",
-                    "message",
-                    "requestId"
-                  ],
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string"
-                    },
-                    "details": {
-                      "type": "object",
-                      "additionalProperties": true
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Upload was already consumed, expired, or conflicts with this request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "code",
-                    "message",
-                    "requestId"
-                  ],
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string"
-                    },
-                    "details": {
-                      "type": "object",
-                      "additionalProperties": true
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "File metadata or content is invalid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "code",
-                    "message",
-                    "requestId"
-                  ],
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string"
-                    },
-                    "details": {
-                      "type": "object",
-                      "additionalProperties": true
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Storage or database is unavailable.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "code",
-                    "message",
-                    "requestId"
-                  ],
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "requestId": {
-                      "type": "string"
-                    },
-                    "details": {
-                      "type": "object",
-                      "additionalProperties": true
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "sessionCookie": []
-          }
-        ],
-        "summary": "Stage a brand-owned catalog import batch",
-        "tags": [
-          "Imports"
-        ],
-        "x-renivet-csrf-policy": "W1 session-bound X-CSRF-Token, allowlisted Origin, and Sec-Fetch-Site same-origin validation required; imports.write permission and MFA step-up are required.",
-        "x-renivet-implementation-wave": "W2",
-        "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
-        },
-        "x-renivet-permission": "imports.write"
       }
     },
     "/api/v1/brands/{brandId}/product-imports/{batchId}/mapping": {
@@ -10502,8 +10739,8 @@
         "x-renivet-csrf-policy": "W1 session validates x-csrf-token and allowlisted Origin; CSRF state is session-bound.",
         "x-renivet-implementation-wave": "W2",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-permission": "imports.write"
       }
@@ -11294,8 +11531,8 @@
         "x-renivet-csrf-policy": "W1 session validates x-csrf-token and allowlisted Origin; CSRF state is session-bound.",
         "x-renivet-implementation-wave": "W2",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-permission": "imports.confirm"
       }
@@ -11952,8 +12189,8 @@
         "x-renivet-csrf-policy": "W1 session-bound x-csrf-token, allowlisted Origin, same-origin fetch metadata, and MFA step-up required.",
         "x-renivet-implementation-wave": "W2",
         "x-renivet-mfa-enforcement": {
-          "default": "enforced",
-          "deferral": "Only when MFA_ENFORCEMENT_MODE=deferred and NODE_ENV is development or test; session and business authorization remain required."
+          "default": "deferred",
+          "deferral": "Authenticator step-up is deferred platform-wide until explicitly enabled; authenticated sessions, scoped permissions, CSRF, audit and independent approval remain required."
         },
         "x-renivet-permission": "imports.write"
       }
@@ -11993,9 +12230,9 @@
           },
           "password": {
             "type": "string",
-            "minLength": 8,
+            "minLength": 15,
             "maxLength": 128,
-            "description": "An 8–128 character passphrase. No composition rule is imposed.",
+            "description": "New accounts require a 15–128 character passphrase. Existing accounts may still sign in with older credentials.",
             "example": "synthetic example passphrase only"
           }
         },
@@ -12271,6 +12508,7 @@
             "type": "string",
             "enum": [
               "email_verification",
+              "email_login",
               "phone_verification",
               "phone_login",
               "phone_registration",
@@ -12319,6 +12557,7 @@
             "type": "string",
             "enum": [
               "email_verification",
+              "email_login",
               "phone_verification",
               "phone_login",
               "phone_registration",
@@ -12334,10 +12573,10 @@
           },
           "newPassword": {
             "type": "string",
-            "minLength": 8,
+            "minLength": 15,
             "maxLength": 128,
             "example": "synthetic replacement passphrase",
-            "description": "Required only for password_recovery; accepted as an 8–128 character passphrase and stored only as an Argon2id hash."
+            "description": "Required only for password_recovery; accepted as a 15–128 character passphrase and stored only as an Argon2id hash."
           }
         },
         "required": [
@@ -12948,6 +13187,15 @@
           },
           "title": {
             "type": "string"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
           },
           "publicationState": {
             "type": "string",

@@ -21,17 +21,17 @@ type CsrfToken = operations["logoutCurrentSession"]["parameters"]["header"]["X-C
 type ApiErrorCode = components["schemas"]["AuthErrorDto"]["code"];
 type EmailChallengeRequest = Omit<ChallengeRequest, "channel" | "purpose"> & {
   channel: "email";
-  purpose: "email_verification" | "password_recovery";
+  purpose: "email_verification" | "email_login" | "password_recovery";
 };
 type EmailVerifyRequest = Omit<VerifyRequest, "purpose"> & {
-  purpose: "email_verification" | "password_recovery";
+  purpose: "email_verification" | "email_login" | "password_recovery";
 };
 type PhoneChallengeRequest = Omit<ChallengeRequest, "channel" | "purpose"> & {
   channel: "phone";
   purpose: "phone_verification" | "phone_registration";
 };
 type PhoneVerifyRequest = Omit<VerifyRequest, "purpose"> & { purpose: "phone_verification" | "phone_registration" };
-type PhoneLoginResponse = { authenticationState: "authenticated"; user: { id: string } };
+type OtpLoginResponse = { authenticationState: "authenticated"; user: { id: string } };
 
 const fallbackError = {
   code: "AUTH_SERVICE_UNAVAILABLE" as const,
@@ -93,6 +93,10 @@ export async function requestEmailChallenge(input: EmailChallengeRequest): Promi
   return response;
 }
 
+export function requestEmailLoginChallenge(email: string): Promise<ChallengeResponse> {
+  return requestEmailChallenge({ channel: "email", purpose: "email_login", destination: email });
+}
+
 export async function verifyChallenge(challengeId: string, input: EmailVerifyRequest): Promise<VerifyResponse> {
   const response = await requestJson<VerifyResponse>(
     `/api/auth/challenges/${encodeURIComponent(challengeId)}/verify`,
@@ -136,13 +140,22 @@ export async function requestPhoneLoginChallenge(phone: string): Promise<Challen
   return response;
 }
 
-export async function verifyPhoneLogin(challengeId: string, code: string): Promise<PhoneLoginResponse> {
+export async function verifyPhoneLogin(challengeId: string, code: string): Promise<OtpLoginResponse> {
   const response = await requestJson<unknown>(`/api/auth/challenges/${encodeURIComponent(challengeId)}/verify`, jsonPost({ purpose: "phone_login", code }));
   if (!response || typeof response !== "object") throw new AuthApiError(fallbackError.code, fallbackError.message, 503);
   const result = response as Record<string, unknown>;
   const user = result.user as Record<string, unknown> | undefined;
   if (result.authenticationState !== "authenticated" || !isUuid(user?.id)) throw new AuthApiError(fallbackError.code, fallbackError.message, 503);
-  return response as PhoneLoginResponse;
+  return response as OtpLoginResponse;
+}
+
+export async function verifyEmailLogin(challengeId: string, code: string): Promise<OtpLoginResponse> {
+  const response = await requestJson<unknown>(`/api/auth/challenges/${encodeURIComponent(challengeId)}/verify`, jsonPost({ purpose: "email_login", code } satisfies EmailVerifyRequest));
+  if (!response || typeof response !== "object") throw new AuthApiError(fallbackError.code, fallbackError.message, 503);
+  const result = response as Record<string, unknown>;
+  const user = result.user as Record<string, unknown> | undefined;
+  if (result.authenticationState !== "authenticated" || !isUuid(user?.id)) throw new AuthApiError(fallbackError.code, fallbackError.message, 503);
+  return response as OtpLoginResponse;
 }
 
 export async function requestPhoneRegistrationChallenge(phone: string): Promise<ChallengeResponse> {
@@ -150,13 +163,13 @@ export async function requestPhoneRegistrationChallenge(phone: string): Promise<
   return response;
 }
 
-export async function verifyPhoneRegistration(challengeId: string, code: string): Promise<PhoneLoginResponse> {
+export async function verifyPhoneRegistration(challengeId: string, code: string): Promise<OtpLoginResponse> {
   const response = await requestJson<unknown>(`/api/auth/challenges/${encodeURIComponent(challengeId)}/verify`, jsonPost({ purpose: "phone_registration", code }));
   if (!response || typeof response !== "object") throw new AuthApiError(fallbackError.code, fallbackError.message, 503);
   const result = response as Record<string, unknown>;
   const user = result.user as Record<string, unknown> | undefined;
   if (result.authenticationState !== "authenticated" || !isUuid(user?.id)) throw new AuthApiError(fallbackError.code, fallbackError.message, 503);
-  return response as PhoneLoginResponse;
+  return response as OtpLoginResponse;
 }
 
 export async function createPasswordSession(input: PasswordSessionRequest): Promise<PasswordSessionResponse> {
