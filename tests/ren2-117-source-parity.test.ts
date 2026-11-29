@@ -15,6 +15,12 @@ test("Team follows approved table and real invitation lifecycle",()=>{
  for(const label of ["Person","Role","Status","Action","Invite someone","Only owner"])assert.ok(team.includes(label),label);
  assert.match(team,/team-v2/);
  assert.match(team,/data-screen-id="SE-20C"/);
+ assert.match(team,/onKeyDown=\{handleInviteKeyDown\}/);
+ assert.match(team,/inviteDialogRef/);
+ assert.match(team,/inviteTriggerRef/);
+ assert.match(team,/event.key==="Escape"/);
+ assert.match(team,/event.key!=="Tab"/);
+ assert.match(team,/inviteTriggerRef.current\?\.focus\(\)/);
  assert.doesNotMatch(team,/disabled className=\{styles\.invite\}/);
 });
 test("W1 identity UX uses provisional account notice without exposing internal blockers",()=>{
