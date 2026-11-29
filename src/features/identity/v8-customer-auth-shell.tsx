@@ -28,7 +28,7 @@ export function V8CustomerAuthShell({ screenId, eyebrow, title, description, chi
           <h1 id="auth-title">{title}</h1>
           <p className={styles.v8AuthIntro}>{description}</p>
           <div className={styles.v8AuthCard}>{children}</div>
-          {!verification && <p className={styles.v8AuthExtra}>Selling on Renivet? <Link href="/brands">Visit the brand workspace</Link></p>}
+          {!verification && title !== "Sign in to apply" && <p className={styles.v8AuthExtra}>Selling on Renivet? <Link href="/brands/join">Apply as a brand</Link></p>}
         </section>
       </div>
     </main>

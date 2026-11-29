@@ -577,6 +577,11 @@
 .v8AuthCard .primaryButton:hover:not(:disabled) { background:#194832; }
 .v8AuthCard .secondaryButton { min-height:46px; border-radius:8px; }
 .v8AuthExtra { margin:16px 0 0; color:#525c52; font-size:13px; line-height:1.5; }
+.v8AuthOptions { border-top:1px solid #dedbd2; color:#525c52; font-size:14px; }
+.v8AuthOptions summary { display:list-item; padding-block:12px; color:#23563f; cursor:pointer; font-weight:650; }
+.v8AuthOptions summary:focus-visible { outline:3px solid #295d86; outline-offset:3px; }
+.v8AuthOptionLinks { display:flex; flex-wrap:wrap; gap:8px 18px; padding-bottom:4px; }
+.v8AuthOptionLinks a { color:#23563f; padding-block:6px; text-underline-offset:3px; }
 .v8AuthFooter { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; padding:16px 20px; border-top:1px solid #dedbd2; background:#fbf9f5; color:#525c52; font-size:13px; }
 .v8AuthFooter span { flex-basis:100%; text-align:center; }
 .v8AuthPage a:focus-visible,.v8AuthPage button:focus-visible,.v8AuthPage input:focus-visible { outline:3px solid #295d86; outline-offset:3px; }

@@ -160,22 +160,25 @@ export function SignInForm({ nextPath, screenId = "CU-08" }: { nextPath?: string
     finally { setBusy(false); }
   }
   const clearChallenge = () => { setChallengeId(""); setChallengeChannel(null); setCode(""); setError(""); setStatus(""); };
+  const customerEntry = screenId === "CU-08";
+  const applying = /^\/brands\/join(?:\/application)?(?:[?#]|$)/.test(nextPath ?? "");
+  const mobileTab = <button className={customerEntry ? styles.prototypeSegmentButton : styles.secondaryButton} type="button" aria-pressed={method === "phone"} disabled={busy}
+    onClick={() => { setMethod("phone"); clearChallenge(); }}>{customerEntry ? "Mobile" : "Phone number"}</button>;
+  const emailTab = <button className={customerEntry ? styles.prototypeSegmentButton : styles.secondaryButton} type="button" aria-pressed={method === "email"} disabled={busy}
+    onClick={() => { setMethod("email"); setEmailPasswordMode(false); clearChallenge(); }}>{customerEntry ? "Email" : "Email and password"}</button>;
   const description = challengeId
-    ? `Enter the six-digit code sent to your ${challengeChannel === "email" ? "email address" : "verified phone"}. It expires in five minutes.`
-    : screenId === "CU-08"
-      ? "Sign in with your mobile number or email. Email OTP is available for existing verified addresses."
+    ? `Enter the six-digit code for ${challengeChannel === "email" ? email : phone}. It expires in five minutes.`
+    : customerEntry
+      ? applying ? "Sign in or create an account to continue your brand application." : "Sign in or create an account with your mobile number or email."
       : screenId === "AD-01"
         ? "Only invited Renivet staff can sign in here. Brands use the regular sign-in."
         : "Continue with email OTP, your email and password, or a code sent to your verified phone number.";
   return <AuthShell screenId={challengeId && screenId === "CU-08" ? "CU-09B" : screenId} eyebrow="Welcome back"
-    title={challengeId ? "Enter your code" : screenId === "CU-08" ? "Welcome to Renivet" : screenId === "AD-01" ? "Renivet staff sign in" : "Sign in to Renivet"}
+    title={challengeId ? "Enter your code" : customerEntry ? applying ? "Sign in to apply" : "Welcome to Renivet" : screenId === "AD-01" ? "Renivet staff sign in" : "Sign in to Renivet"}
     description={description}>
     <div className={styles.form}>
       {!challengeId && screenId !== "AD-01" && <div role="group" aria-label="Sign-in method" className={screenId === "CU-08" ? styles.prototypeSegments : styles.formLinks}>
-        <button className={screenId === "CU-08" ? styles.prototypeSegmentButton : styles.secondaryButton} type="button" aria-pressed={method === "email"}
-          onClick={() => { setMethod("email"); setEmailPasswordMode(false); clearChallenge(); }}>{screenId === "CU-08" ? "Email" : "Email and password"}</button>
-        <button className={screenId === "CU-08" ? styles.prototypeSegmentButton : styles.secondaryButton} type="button" aria-pressed={method === "phone"}
-          onClick={() => { setMethod("phone"); clearChallenge(); }}>{screenId === "CU-08" ? "Mobile" : "Phone number"}</button>
+        {customerEntry ? <>{mobileTab}{emailTab}</> : <>{emailTab}{mobileTab}</>}
       </div>}
       {!challengeId && method === "email" && emailPasswordMode ? <form className={styles.form} onSubmit={submitEmail}>
         <FormMessage error={error} status={status} />
@@ -184,31 +187,40 @@ export function SignInForm({ nextPath, screenId = "CU-08" }: { nextPath?: string
         <PasswordField id="signin-password" label="Password" autoComplete="current-password" value={password} onChange={setPassword} />
         {screenId === "AD-01" ? <p className={styles.hint}>Locked out? Ask a platform admin to resend your invitation.</p> : <div className={styles.formLinks}><Link className={styles.link} href={appendReturnTarget("/recover", nextPath)}>Forgot password?</Link><Link className={styles.link} href={appendReturnTarget("/register", nextPath)}>Create account</Link></div>}
         <button className={styles.primaryButton} type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
-        {screenId !== "AD-01" && <button className={styles.secondaryButton} type="button" onClick={() => { setEmailPasswordMode(false); setError(""); setStatus(""); }}>Sign in with an email code</button>}
+        {screenId !== "AD-01" && <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => { setEmailPasswordMode(false); setError(""); setStatus(""); }}>Use a one-time email code</button>}
       </form> : !challengeId && method === "email" ? <form className={styles.form} onSubmit={requestEmailCode}>
         <FormMessage error={error} status={status} />
         <div className={styles.field}><label className={styles.label} htmlFor="signin-email-otp">Email address</label>
-          <input className={styles.input} id="signin-email-otp" name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} required value={email} onChange={event => setEmail(event.currentTarget.value)} />
-          <p className={styles.hint}>Use an email address already verified with Renivet.</p></div>
-        <button className={styles.primaryButton} type="submit" disabled={busy}>{busy ? "Sending code…" : "Continue with email"}</button>
-        <button className={styles.secondaryButton} type="button" onClick={() => { setEmailPasswordMode(true); setError(""); setStatus(""); }}>Use password instead</button>
+          <input className={styles.input} id="signin-email-otp" name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} required value={email} placeholder="you@example.com" aria-describedby="signin-email-otp-hint" onChange={event => setEmail(event.currentTarget.value)} />
+          <p id="signin-email-otp-hint" className={styles.hint}>Use an email address already verified with Renivet.</p></div>
+        <button className={styles.primaryButton} type="submit" disabled={busy}>{busy ? "Sending code…" : "Continue"}</button>
+        <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => { setEmailPasswordMode(true); setError(""); setStatus(""); }}>Sign in with password</button>
       </form> : !challengeId ? <form className={styles.form} onSubmit={requestPhoneCode}>
         <FormMessage error={error} status={status} />
-        <div className={styles.field}><label className={styles.label} htmlFor="signin-phone">Phone number</label>
-          <div className={styles.prototypePhoneInput}><span aria-hidden="true" className={styles.prototypeDialCode}>+91</span><input className={styles.input} id="signin-phone" name="tel" type="tel" autoComplete="tel" inputMode="tel" maxLength={20} required placeholder="98201 45873" value={phone} aria-describedby="signin-phone-hint" onChange={event => setPhone(event.currentTarget.value)} /></div>
-          <p id="signin-phone-hint" className={styles.hint}>We’ll send a six-digit sign-in code. You can also create an account if you are new.</p></div>
+        <div className={styles.field}><label className={styles.label} htmlFor="signin-phone">Mobile number</label>
+          <div className={styles.prototypePhoneInput}><span aria-hidden="true" className={styles.prototypeDialCode}>+91</span><input className={styles.input} id="signin-phone" name="tel" type="tel" autoComplete="tel-national" inputMode="tel" maxLength={20} required placeholder="Enter mobile number" value={phone} aria-describedby="signin-phone-hint" onChange={event => setPhone(event.currentTarget.value)} /></div>
+          <p id="signin-phone-hint" className={styles.hint}>We’ll send a six-digit code to your verified mobile number.</p></div>
         <button className={styles.primaryButton} type="submit" disabled={busy}>{busy ? "Sending code…" : "Continue"}</button>
-        <p className={styles.prototypeReassurance}><span aria-hidden="true">♡</span> We only use your number to sign you in and send order updates.</p>
       </form> : <form className={styles.form} onSubmit={verifyCode}>
         <FormMessage error={error} status={status} />
-        <p className={styles.statusBox} role="status">Enter the six-digit code sent to {challengeChannel === "email" ? <strong>{email}</strong> : "your verified phone"}.</p>
         <div className={styles.field}><label className={styles.label} htmlFor="signin-otp-code">Six-digit sign-in code</label>
-          <OtpInput inputRef={codeInput} id="signin-otp-code" value={code} onChange={setCode} />
-          <p className={styles.hint}>The code expires in five minutes. Never share it.</p></div>
+          <OtpInput inputRef={codeInput} id="signin-otp-code" value={code} onChange={setCode} describedBy="signin-code-hint" invalid={Boolean(error)} />
+          <p id="signin-code-hint" className={styles.hint}>Never share this code.</p></div>
         <button className={styles.primaryButton} type="submit" disabled={busy}>{busy ? "Signing in…" : "Verify code and sign in"}</button>
         <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => void resendCode()}>{busy ? "Sending…" : "Resend code"}</button>
         <button className={styles.secondaryButton} type="button" disabled={busy} onClick={clearChallenge}>Use a different {challengeChannel === "email" ? "email" : "number"}</button>
       </form>}
+      {!challengeId && customerEntry && <>
+        {!emailPasswordMode || method === "phone" ? <Link className={styles.link} href={appendReturnTarget("/register", nextPath)}>Create an account</Link> : null}
+        <details className={styles.v8AuthOptions}>
+          <summary>Other account and workspace options</summary>
+          <div className={styles.v8AuthOptionLinks}>
+            <Link href={appendReturnTarget("/recover", nextPath)}>Recover your account</Link>
+            <Link href="/sign-in?next=%2Fbrands">Brand workspace sign-in</Link>
+            <Link href="/operations/sign-in">Administrator sign-in</Link>
+          </div>
+        </details>
+      </>}
     </div>
   </AuthShell>;
 }
