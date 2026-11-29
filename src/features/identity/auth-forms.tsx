@@ -303,6 +303,7 @@ export function RegisterForm({ nextPath }: { nextPath?: string }) {
           <p className={styles.hint}>We wonâ€™t reveal whether an email address already has an account.</p>
         </>}
         <button className={styles.primaryButton} type="submit" disabled={busy}>{busy ? "Sending codeâ€¦" : method === "phone" ? "Continue with phone" : "Create account"}</button>
+        <p className={styles.hint}>Account notice: we use {method === "phone" ? "your phone number" : "your email address"} to create and verify your account and send essential account messages. This provisional notice is for controlled development.</p>
         <p className={styles.hint}>Already have an account? <Link className={styles.link} href={appendReturnTarget("/sign-in", nextPath)}>Sign in</Link></p>
       </form> : <form className={styles.form} onSubmit={verify}>
         <FormMessage id="register-code-error" error={error} status={status} />

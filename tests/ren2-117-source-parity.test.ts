@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 const team=readFileSync("src/features/seller/brand-team.tsx","utf8");
+const brandSelection=readFileSync("src/features/seller/authorized-brand-selection.tsx","utf8");
+const authForms=readFileSync("src/features/identity/auth-forms.tsx","utf8");
 const imports=readFileSync("src/features/seller/import-workspace.tsx","utf8");
 const products=readFileSync("src/features/seller/product-workspace.tsx","utf8");
 test("Team follows approved table and real invitation lifecycle",()=>{
@@ -9,6 +11,12 @@ test("Team follows approved table and real invitation lifecycle",()=>{
  assert.match(team,/team-v2/);
  assert.match(team,/data-screen-id="SE-20C"/);
  assert.doesNotMatch(team,/disabled className=\{styles\.invite\}/);
+});
+test("W1 identity UX uses provisional account notice without exposing internal blockers",()=>{
+ assert.match(authForms,/Account notice: we use/);
+ assert.match(authForms,/This provisional notice is for controlled development/);
+ assert.doesNotMatch(brandSelection,/Not connected|membership invitation and acceptance API is approved/);
+ assert.doesNotMatch(team,/needs the updated Renivet backend API/);
 });
 test("Imports retain separate source-first five-stage workflow with session CSRF and no authenticator",()=>{
  assert.match(imports,/wizardStep/);

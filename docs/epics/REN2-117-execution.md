@@ -24,8 +24,8 @@
 |---:|---|---|---|---|
 | 1 | REN2-118 | Shared V8 design system and responsive layouts | frontend | Eligible |
 | 2 | REN2-129 | W1 verified-email OTP sign-in API | backend | After REN2-22/23; branch pushed; provider verification pending |
-| 3 | REN2-130 | Email-only registration consent/evidence policy | owner/product/privacy decision | Blocks registration portion of 119; unresolved |
-| 4 | REN2-119 | W1 unified mobile/email authentication | frontend | After 118/129; registration gated by 130 |
+| 3 | REN2-130 | Final registration consent/evidence policy | owner/product/privacy decision | Does not block controlled-development UX; release gate |
+| 4 | REN2-119 | W1 unified mobile/email authentication | frontend | After 118/129; provisional registration notice authorized |
 | 5 | REN2-120 | W1 identity, membership, roles and permissions | frontend | After 119; backend prerequisites REN2-26/27 are on main |
 | 6 | REN2-121 | W2 public brand onboarding and application draft | frontend, backend only if API gap is verified | After 120; REN2-53/55 are on backend main |
 | 7 | REN2-122 | W2 application review, documents and bank verification | frontend, backend only if API gap is verified | Blocked by REN2-108 retention/asset policy |
@@ -41,7 +41,7 @@
 - Epic governance PRs are merged: Engineering OS #20, frontend #25, backend #49, Python services #19. Current `origin/main` `AGENTS.md` files in the relevant runtime/OS repositories contain the opt-in protocol.
 - REN2-108 remains Todo and blocks the document/evidence/bank review slice. Do not invent retention, signed-asset access or legal-hold rules.
 - REN2-44 remains Todo and blocks the canonical import-engine slice. Do not fabricate unsupported import operations.
-- REN2-130 is an owner/product/privacy decision for email-only registration consent wording, evidence, and retention. Do not infer legal or retention policy.
+- REN2-130 tracks final registration consent wording, evidence, and retention for public launch. Owner authorized provisional development copy; do not infer persistent evidence or a retention period.
 - REN2-102, REN2-103, REN2-104 and REN2-107 are open final acceptance/governance prerequisites. No readiness claim until evidence is complete.
 - Engineering OS has no `origin/staging` ref. A local untracked `renivet-staging.dump` was observed and preserved.
 - Frontend/backend staging refs have different histories from main but their checked-out trees match main at preflight; no staging commits or working files were discarded.
@@ -77,7 +77,7 @@
 ### REN2-119 validation — 2026-11-29 (partial; API contract gap)
 
 - Live Linear scope reviewed; REN2-119 remains Backlog and is not marked complete.
-- Current W1 generated OpenAPI/backend identity implementation supports phone login/registration and email verification/password recovery, but exposes no email OTP sign-in purpose. Email OTP login cannot be connected safely without an approved backend contract and implementation. Email/password and phone OTP continue to use the existing typed adapters; no simulated auth or privilege change was introduced.
+- Current W1 generated OpenAPI/backend identity implementation supports phone login/registration and email verification/password recovery; email OTP sign-in has now been added under REN2-129. Email/password and phone OTP use existing typed adapters; no simulated auth or privilege change was introduced.
 - Customer sign-in, registration and verification screens now use the V8 Phase 9.2 editorial authentication shell with the approved `w3-editorial.jpg` asset copied into the local public image bundle. Staff and account management shell routing remains outside this change.
 - `npm run lint` — PASS; `npm run build` — PASS; `npm run typecheck` — PASS; `npm test` — PASS, 130/130.
 - Playwright production render — PASS at 1440×1000 and 390×844; screenshots recorded below. Editorial asset was visibly rendered at desktop; mobile layout stacks with no editorial panel. Console had the expected unavailable backend auth request (503) and a missing favicon 404; no frontend runtime exception observed. Authenticated session and OTP delivery evidence NOT EXECUTED because no backend/provider environment is available.
@@ -101,7 +101,7 @@
 
 ### REN2-119 email OTP integration - 2026-11-29
 
-- Real email OTP challenge and verification wired through the branch-aligned backend contract; email/password and phone OTP paths remain available. No mocked success/session was added. Registration consent policy remains blocked by REN2-130.
+- Real email OTP challenge and verification wired through the branch-aligned backend contract; email/password and phone OTP paths remain available. No mocked success/session was added. Owner authorized a provisional account-use notice for controlled-development registration; final policy is tracked in REN2-130 and is not shown as a customer-facing blocker.
 - Lint, typecheck, full frontend tests (131/131), production build, typed API contract tests and desktop/mobile Playwright layout checks PASS. Mobile viewport 390px had no horizontal overflow.
 - Backend/provider unavailable to the browser, so challenge delivery, verified session, replay/rate-limit and live destination preservation remain NOT EXECUTED.
 
@@ -110,3 +110,5 @@
 ![V8 email OTP sign-in at desktop width](evidence/REN2-119-email-otp-desktop.png)
 
 ![V8 email OTP sign-in at mobile width](evidence/REN2-119-email-otp-mobile.png)
+
+- Registration now shows the owner-authorized provisional account-use notice. The existing API accepts email/password and starts verification; no consent-evidence persistence or retention period is claimed.

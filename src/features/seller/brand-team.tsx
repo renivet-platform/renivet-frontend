@@ -20,7 +20,7 @@ const readableError = (error:unknown) => {
   if(error instanceof W2ApiError) {
     if(error.status===401) return "Your session has expired. Sign in again.";
     if(error.status===403) return "Only authorized brand owners can manage this team.";
-    if(error.status===404) return "Team management needs the updated Renivet backend API.";
+    if(error.status===404) return "This team could not be loaded. Try again shortly.";
     return error.message;
   }
   return "The team service could not be reached. Try again.";
