@@ -114,3 +114,30 @@
 .simplePrimary:focus-visible,.simpleSecondary:focus-visible,.filterButton:focus-visible,.filterActive:focus-visible,.categoryOption:focus-visible,.categorySelected:focus-visible{outline:3px solid #8cbfa3;outline-offset:2px}
 @media(max-width:900px){.summaryGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.simpleGrid{grid-template-columns:1fr}.simpleCategoryList{max-height:380px}}
 @media(max-width:620px){.simplePage{padding:12px 2px 42px}.simpleHeader h1{font-size:29px}.summaryGrid{grid-template-columns:1fr;gap:8px}.summaryMetric{min-height:58px;padding:12px 15px}.simpleCard{padding:18px}.detailHeader{flex-wrap:wrap}.publishedPanel{align-items:flex-start;flex-direction:column}.statusPill{white-space:normal}.categoryRowTop{align-items:flex-start}.simpleActions{flex-wrap:wrap}.simpleActions button{min-height:44px}.simpleHeader .headerActions>*{min-height:44px}}
+
+
+/* REN2-123: keep the taxonomy hierarchy aligned with the approved admin palette. */
+.simplePage { color: var(--ink); }
+.simpleHeader p, .simpleCard > p, .categoryOption small, .categorySelected small { color: var(--muted); }
+.simplePage .simplePrimary, .simplePage .reviewLink { border-color: var(--primary); background: var(--primary); color: #fff; }
+.simplePage .simplePrimary:hover, .simplePage .reviewLink:hover { border-color: var(--primary-strong); background: var(--primary-strong); }
+.simplePage .categorySelected { border-color: var(--primary); background: var(--primary-soft); box-shadow: inset 3px 0 var(--primary); }
+.simplePage .categoryOption:hover { border-color: var(--primary); background: var(--surface-soft); }
+.simplePage .filterActive { border-color: var(--primary); background: var(--primary); color: #fff; }
+.simplePage .summaryMetric button, .simplePage .pendingDetail a { color: var(--primary); }
+.simplePage .simpleField input { accent-color: var(--primary); }
+.simplePage .simplePrimary:focus-visible, .simplePage .simpleSecondary:focus-visible,
+.simplePage .filterButton:focus-visible, .simplePage .filterActive:focus-visible,
+.simplePage .categoryOption:focus-visible, .simplePage .categorySelected:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.simpleCategoryList { display: block; max-height: none; overflow: visible; }
+.categoryTree, .categoryChildren { list-style: none; margin: 0; padding: 0; }
+.categoryTree { display: grid; gap: 7px; max-height: min(680px, 70vh); overflow: auto; overscroll-behavior: contain; }
+.categoryTree li { min-width: 0; }
+.categoryChildren { display: grid; gap: 6px; margin: 6px 0 0 8px; padding-inline-start: 12px; border-inline-start: 1px solid var(--line); }
+.categoryOption, .categorySelected { border-color: var(--line); color: var(--ink); }
+.categoryRowTop { min-width: 0; }
+.categoryRowTop strong { min-width: 0; }
+.simplePage .simpleCategoryList .categoryChildren .categorySelected { background: var(--primary-soft); }

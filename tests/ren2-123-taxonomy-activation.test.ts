@@ -34,3 +34,12 @@ test("REN2-123 retains approved rule metadata during revisions", () => {
   assert.match(source, /selected\.publishedRuleset\?\.attributes\?\.find/);
   assert.match(source, /return \{ \.\.\.publishedRule, requiredByDefault: field\.required \}/);
 });
+
+
+test("REN2-123 renders the full nested category hierarchy and actionable parent state", () => {
+  assert.match(source, /<h2 id="category-list-heading">Category hierarchy<\/h2>/);
+  assert.match(source, /<CategoryBranch nodes={visibleTree}/);
+  assert.match(source, /Parent category/);
+  assert.match(source, /Add subcategory/);
+  assert.match(source, /style=\{\{ paddingInlineStart: 14 \+ Math\.min\(depth, 4\) \* 12 \}\}/);
+});
