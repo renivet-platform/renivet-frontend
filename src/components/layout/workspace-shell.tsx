@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AuthApiError, getCurrentSession, logoutCurrentSession, type CurrentSession } from "@/features/identity/auth-api";
 import { buildWorkspaceNavigation, mobileWorkspaceLinks, type WorkspaceGroup, type WorkspaceNavigationItem } from "./workspace-navigation";
 import { isPublicSellerApplicationRoute } from "./workspace-access-policy";
@@ -38,6 +38,7 @@ function NavigationLink({ item, onNavigate, mobile = false }: { item: WorkspaceN
 export function WorkspaceShell({ role, children }: { role: "seller" | "admin"; children: ReactNode }) {
   const pathname = usePathname() || "/";
   const publicApplicationRoute = isPublicSellerApplicationRoute(role, pathname);
+  const publicAdminSignInRoute = role === "admin" && pathname === "/operations/sign-in";
   const router = useRouter();
   const [session, setSession] = useState<CurrentSession | null>(null);
   const [sessionState, setSessionState] = useState<"checking" | "active" | "expired" | "unavailable">("checking");
@@ -45,8 +46,44 @@ export function WorkspaceShell({ role, children }: { role: "seller" | "admin"; c
   const [signOutError, setSignOutError] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [brandName, setBrandName] = useState("Brand workspace");
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
   const items = buildWorkspaceNavigation(role, pathname);
   const mobileItems = mobileWorkspaceLinks(role, items);
+  const currentItem = items.find((item) => item.active);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    sidebarRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab" || !sidebarRef.current) return;
+      const focusable = Array.from(sidebarRef.current.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)"));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (role !== "seller" || publicApplicationRoute) return;
@@ -111,14 +148,14 @@ export function WorkspaceShell({ role, children }: { role: "seller" | "admin"; c
 
   // Do not render a privileged seller workspace or its session gate on the
   // public seller acquisition funnel. Exact path matching is intentional.
-  if (publicApplicationRoute) return <>{children}</>;
+  if (publicApplicationRoute || publicAdminSignInRoute) return <>{children}</>;
 
   return <div className={styles.frame} data-role={role}>
-    <aside className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`} aria-label={`${role === "seller" ? "Brand" : "Operations"} navigation`}>
+    <aside id="workspace-sidebar" ref={sidebarRef} className={`${styles.sidebar} ${menuOpen ? styles.sidebarOpen : ""}`} aria-label={`${role === "seller" ? "Brand" : "Operations"} navigation`}>
       <Link className={styles.brand} href={home?.href ?? "/"} onClick={() => setMenuOpen(false)}>
         <span className={styles.wordmark}>RENIVET</span><span className={styles.brandDescriptor}>{role === "seller" ? "Brand workspace" : "Renivet operations"}</span>
       </Link>
-      {role === "seller" ? <div className={styles.brandSwitch}><span className={styles.brandMark} aria-hidden="true">{brandName.charAt(0).toUpperCase()}</span><span className={styles.brandIdentity}><strong>{brandName}</strong><Link href="/brands" onClick={() => setMenuOpen(false)}>Choose an authorized brand</Link></span></div> : <div className={styles.signedInNote}><strong>{sessionState === "active" ? signedInName : "Checking your account…"}</strong><span>{session?.profile?.email ?? (sessionState === "expired" ? "Session expired" : "Operations reviewer")}</span></div>}
+      {role === "seller" ? <div className={styles.brandSwitch}><span className={styles.brandMark} aria-hidden="true">{brandName.charAt(0).toUpperCase()}</span><span className={styles.brandIdentity}><strong>{brandName}</strong><Link href="/brands" onClick={() => setMenuOpen(false)}>Choose an authorized brand</Link></span></div> : <div className={styles.signedInNote}><strong>{sessionState === "active" ? signedInName : sessionState === "checking" ? "Checking your account…" : sessionState === "expired" ? "Session expired" : "Connection unavailable"}</strong><span>{session?.profile?.email ?? (sessionState === "checking" ? "Loading staff account" : sessionState === "expired" ? "Sign in required" : "No account state displayed")}</span></div>}
       <nav className={styles.nav}>
         {home && <NavigationLink item={home} onNavigate={() => setMenuOpen(false)} />}
         {grouped.map((section) => <section className={styles.navSection} key={section.group} aria-label={section.label}>
@@ -135,10 +172,14 @@ export function WorkspaceShell({ role, children }: { role: "seller" | "admin"; c
         </> : <Link className={styles.accountLink} href="/sign-in" onClick={() => setMenuOpen(false)}>{sessionState === "expired" ? "Session expired · Sign in" : "Sign in to manage account"}</Link>}
       </div>
     </aside>
-    {menuOpen && <button className={styles.scrim} type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
+    {menuOpen && <button className={styles.scrim} type="button" aria-label="Close navigation" onClick={() => { setMenuOpen(false); menuButtonRef.current?.focus(); }} />}
     <div className={styles.content}>
+      <header className={styles.desktopHeader} aria-label="Current workspace">
+        <h1>{currentItem?.label ?? (role === "seller" ? "Brand workspace" : "Operations")}</h1>
+        <span>{role === "seller" ? brandName : "Renivet operations"}</span>
+      </header>
       <header className={styles.mobileHeader}>
-        <button type="button" className={styles.menuButton} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><span aria-hidden="true">{menuOpen ? "×" : "☰"}</span></button>
+        <button ref={menuButtonRef} type="button" className={styles.menuButton} aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="workspace-sidebar" onClick={() => setMenuOpen((open) => !open)}><span aria-hidden="true">{menuOpen ? "×" : "☰"}</span></button>
         <Link href={home?.href ?? "/"} className={styles.mobileBrand}>RENIVET</Link>
         <Link href="/account" className={styles.accountAction}>Account</Link>
       </header>
