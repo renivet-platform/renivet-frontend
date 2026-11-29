@@ -41,8 +41,9 @@ async function checksum(file: File): Promise<string> {
   return Array.from(new Uint8Array(hash), (value) => value.toString(16).padStart(2, "0")).join("");
 }
 
-function colourOf(options: Record<string, string>): string {
-  return options.color ?? options.colour ?? "";
+function colourOf(options: Record<string, unknown>): string {
+  const colour = options.color ?? options.colour;
+  return typeof colour === "string" ? colour : "";
 }
 function labelFor(value: string): string { return value.replaceAll("_", " "); }
 

@@ -42,8 +42,8 @@ export function ProductDetailWorkspace({ brandId, productId }: { brandId: string
   const [saveNotice, setSaveNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const [variantSku, setVariantSku] = useState("");
-  const [variantOptions, setVariantOptions] = useState<Record<string, string>>({});
-  const [editVariantOptions, setEditVariantOptions] = useState<Record<string, string>>({});
+  const [variantOptions, setVariantOptions] = useState<Record<string, AttributeValue>>({});
+  const [editVariantOptions, setEditVariantOptions] = useState<Record<string, AttributeValue>>({});
   const [variantError, setVariantError] = useState("");
   const [variantSaving, setVariantSaving] = useState(false);
   const [editingVariantId, setEditingVariantId] = useState<string | null>(null);
@@ -198,9 +198,11 @@ export function ProductDetailWorkspace({ brandId, productId }: { brandId: string
   async function createVariant(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!product || !editable) return;
-    const options = Object.fromEntries(Object.entries(variantOptions).filter(([, value]) => value.trim()).map(([code, value]) => [code, value.trim()]));
+    const options = Object.fromEntries(Object.entries(variantOptions).filter(([, value]) => value !== null && value !== "" && (!Array.isArray(value) || value.length > 0)));
     setVariantError("");
     if (!/^[A-Za-z0-9_.-]{1,40}$/.test(variantSku.trim())) { setVariantError("Enter a SKU using letters, numbers, dots, dashes or underscores (up to 40 characters)."); return; }
+    const missing = variantFields.filter((field) => field.required && isMissingAttribute(variantOptions[field.code]));
+    if (missing.length) { setVariantError(`Complete the required SKU details: ${missing.map((field) => humanizeCode(field.code)).join(", ")}.`); return; }
     if (Object.keys(options).length === 0) { setVariantError("Choose at least one option value from this category’s variant fields."); return; }
     if (hasVariantCombination(options, product.variants)) { setVariantError("That size and color combination already exists. Change an option before adding this SKU."); return; }
     setVariantSaving(true);
@@ -216,17 +218,19 @@ export function ProductDetailWorkspace({ brandId, productId }: { brandId: string
     } finally { setVariantSaving(false); }
   }
 
-  function startVariantEdit(variantId: string, options: Record<string, string>) {
+  function startVariantEdit(variantId: string, options: Record<string, unknown>) {
     setEditingVariantId(variantId);
-    setEditVariantOptions({ ...options });
+    setEditVariantOptions(Object.fromEntries(Object.entries(options).map(([key, value]) => [key, normalizeAttributeValue(value)])));
     setConfirmingDeactivationId(null);
     setVariantError("");
   }
 
   async function saveVariant(variantId: string) {
     if (!product || !editable) return;
-    const options = Object.fromEntries(Object.entries(editVariantOptions).filter(([, value]) => value.trim()).map(([code, value]) => [code, value.trim()]));
+    const options = Object.fromEntries(Object.entries(editVariantOptions).filter(([, value]) => value !== null && value !== "" && (!Array.isArray(value) || value.length > 0)));
     setVariantError("");
+    const missing = variantFields.filter((field) => field.required && isMissingAttribute(editVariantOptions[field.code]));
+    if (missing.length) { setVariantError(`Complete the required SKU details: ${missing.map((field) => humanizeCode(field.code)).join(", ")}.`); return; }
     if (Object.keys(options).length === 0) { setVariantError("Keep at least one option value on this SKU."); return; }
     if (hasVariantCombination(options, product.variants, variantId)) { setVariantError("Another active SKU already uses that option combination."); return; }
     setVariantSaving(true);
@@ -384,14 +388,14 @@ export function ProductDetailWorkspace({ brandId, productId }: { brandId: string
       <section className={styles.formPanel} aria-labelledby="variants-heading">
         <ProductVariantMatrix brandId={brandId} productId={productId} product={product} fields={variantFields} editable={editable} onChanged={() => setReloadKey((key) => key + 1)} />
         <details className={prototypeStyles.advancedVariant}>
-          <summary>Advanced SKU options — edit, deactivate, or add an individual variant</summary>
-      {product.variants.length > 0 && <div className={styles.tableWrap}><table className={styles.variantTable}><caption className={styles.visuallyHidden}>Product SKU variants</caption><thead><tr><th scope="col">SKU</th><th scope="col">Options</th><th scope="col">State</th><th scope="col">Image scan</th>{editable && <th scope="col">Draft actions</th>}</tr></thead><tbody>{product.variants.map((variant) => <tr key={variant.id}><th scope="row">{variant.sku}</th><td>{Object.entries(variant.options).map(([key, value]) => `${humanizeCode(key)}: ${humanizeCode(value)}`).join(" · ") || "No options"}</td><td>{variant.variantState.replaceAll("_", " ")}</td><td>{variant.mediaLinks?.map((media) => media.scanState).join(", ") || "No variant image"}</td>{editable && <td>{variant.variantState === "INACTIVE" ? <span>Retired</span> : <div className={styles.mediaActions}><button type="button" className={styles.textButton} disabled={variantSaving} onClick={() => editingVariantId === variant.id ? setEditingVariantId(null) : startVariantEdit(variant.id, variant.options)}>{editingVariantId === variant.id ? "Cancel edit" : "Edit SKU options"}</button>{confirmingDeactivationId === variant.id ? <><button type="button" className={styles.textButton} disabled={variantSaving} onClick={() => void deactivateVariant(variant.id)}>Confirm deactivation</button><button type="button" className={styles.textButton} disabled={variantSaving} onClick={() => setConfirmingDeactivationId(null)}>Keep SKU</button></> : <button type="button" className={styles.textButton} disabled={variantSaving} onClick={() => { setVariantError(""); setConfirmingDeactivationId(variant.id); }}>Deactivate SKU</button>}</div>}</td>}</tr>)}</tbody></table></div>}
-      {editingVariantId && editable && <div className={styles.schemaPanel} aria-labelledby="edit-variant-heading"><div><p className={styles.kicker}>EDIT SKU OPTIONS</p><h3 id="edit-variant-heading">Update the variant</h3><p>The SKU itself is permanent. Changes use this SKU’s current version and can be rejected if another SKU or a dependent record conflicts.</p></div><div className={styles.formGrid}>{variantFields.filter((field) => field.type === "enum" || field.type === "text").map((field) => <div className={styles.field} key={field.code}><label htmlFor={`edit-variant-${field.code}`}>{humanizeCode(field.code)}{field.required && " *"}</label>{field.type === "enum" ? <select id={`edit-variant-${field.code}`} value={editVariantOptions[field.code] ?? ""} onChange={(event) => setEditVariantOptions((current) => ({ ...current, [field.code]: event.target.value }))}><option value="">Choose an option</option>{(field.allowedValues ?? []).map((value) => <option key={value} value={value}>{humanizeCode(value)}</option>)}</select> : <input id={`edit-variant-${field.code}`} value={editVariantOptions[field.code] ?? ""} onChange={(event) => setEditVariantOptions((current) => ({ ...current, [field.code]: event.target.value }))} maxLength={128} />}</div>)}</div><div className={styles.formActions}><p>Changes are saved only to this draft.</p><button type="button" className={styles.primaryButton} disabled={variantSaving} onClick={() => void saveVariant(editingVariantId)}>{variantSaving ? "Saving SKU…" : "Save SKU changes"}</button></div></div>}
+          <summary id="advanced-sku-options">Advanced SKU options — edit, deactivate, or add an individual variant</summary>
+      {product.variants.length > 0 && <div className={styles.tableWrap}><table className={styles.variantTable}><caption className={styles.visuallyHidden}>Product SKU variants</caption><thead><tr><th scope="col">SKU</th><th scope="col">Options</th><th scope="col">State</th><th scope="col">Image scan</th>{editable && <th scope="col">Draft actions</th>}</tr></thead><tbody>{product.variants.map((variant) => <tr key={variant.id}><th scope="row">{variant.sku}</th><td>{Object.entries(variant.options).map(([key, value]) => `${humanizeCode(key)}: ${formatOptionValue(value)}`).join(" · ") || "No options"}</td><td>{variant.variantState.replaceAll("_", " ")}</td><td>{variant.mediaLinks?.map((media) => media.scanState).join(", ") || "No variant image"}</td>{editable && <td>{variant.variantState === "INACTIVE" ? <span>Retired</span> : <div className={styles.mediaActions}><button type="button" className={styles.textButton} disabled={variantSaving} onClick={() => editingVariantId === variant.id ? setEditingVariantId(null) : startVariantEdit(variant.id, variant.options)}>{editingVariantId === variant.id ? "Cancel edit" : "Edit SKU options"}</button>{confirmingDeactivationId === variant.id ? <><button type="button" className={styles.textButton} disabled={variantSaving} onClick={() => void deactivateVariant(variant.id)}>Confirm deactivation</button><button type="button" className={styles.textButton} disabled={variantSaving} onClick={() => setConfirmingDeactivationId(null)}>Keep SKU</button></> : <button type="button" className={styles.textButton} disabled={variantSaving} onClick={() => { setVariantError(""); setConfirmingDeactivationId(variant.id); }}>Deactivate SKU</button>}</div>}</td>}</tr>)}</tbody></table></div>}
+      {editingVariantId && editable && <div className={styles.schemaPanel} aria-labelledby="edit-variant-heading"><div><p className={styles.kicker}>EDIT SKU OPTIONS</p><h3 id="edit-variant-heading">Update the variant</h3><p>The SKU itself is permanent. Changes use this SKU’s current version and can be rejected if another SKU or a dependent record conflicts.</p></div><div className={styles.formGrid}>{variantFields.map((field) => <AttributeEditor key={field.code} idPrefix={`edit-${editingVariantId}`} field={field} value={editVariantOptions[field.code] ?? null} disabled={variantSaving} onChange={(value) => setEditVariantOptions((current) => ({ ...current, [field.code]: value }))} />)}</div><div className={styles.formActions}><p>Changes are saved only to this draft.</p><button type="button" className={styles.primaryButton} disabled={variantSaving} onClick={() => void saveVariant(editingVariantId)}>{variantSaving ? "Saving SKU…" : "Save SKU changes"}</button></div></div>}
       {variantError && <p className={styles.error} role="alert">{variantError}</p>}
       {editable ? <form onSubmit={createVariant} noValidate><div className={styles.formGrid}>
         <div className={styles.field}><label htmlFor="variant-sku">SKU <span aria-hidden="true">*</span></label><input id="variant-sku" value={variantSku} onChange={(event) => setVariantSku(event.target.value)} maxLength={40} autoComplete="off" /></div>
-        {variantFields.filter((field) => field.type === "enum" || field.type === "text").map((field) => <div className={styles.field} key={field.code}><label htmlFor={`variant-${field.code}`}>{humanizeCode(field.code)}{field.required && " *"}</label>{field.type === "enum" ? <select id={`variant-${field.code}`} value={variantOptions[field.code] ?? ""} onChange={(event) => setVariantOptions((current) => ({ ...current, [field.code]: event.target.value }))}><option value="">Choose an option</option>{(field.allowedValues ?? []).map((value) => <option key={value} value={value}>{humanizeCode(value)}</option>)}</select> : <input id={`variant-${field.code}`} value={variantOptions[field.code] ?? ""} onChange={(event) => setVariantOptions((current) => ({ ...current, [field.code]: event.target.value }))} maxLength={128} />}</div>)}
-      </div>{variantFields.some((field) => field.type !== "enum" && field.type !== "text") && <p className={styles.inlineError}>Some pinned variant fields use types the current variant API cannot safely submit. Those fields are left out; the server will reject incomplete variants.</p>}
+        {variantFields.map((field) => <AttributeEditor key={field.code} idPrefix="new-variant" field={field} value={variantOptions[field.code] ?? null} disabled={variantSaving} onChange={(value) => setVariantOptions((current) => ({ ...current, [field.code]: value }))} />)}
+      </div>
       <div className={styles.formActions}><p>Combination: {canonicalVariantOptions(variantOptions)}</p><button className={styles.primaryButton} type="submit" disabled={variantSaving || variantFields.length === 0}>{variantSaving ? "Adding SKU…" : "Add SKU"}</button></div></form> : <p className={styles.readOnlyNotice} role="status">Variants are read-only after the draft enters review or publication.</p>}
 
         </details>
@@ -474,6 +478,19 @@ function humanizeCode(code: string): string {
     .replace(/^./, (first) => first.toUpperCase());
 }
 
+function formatOptionValue(value: unknown): string {
+  if (typeof value === "string") return humanizeCode(value);
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "number") return String(value);
+  if (Array.isArray(value)) return value.map(formatOptionValue).join(", ");
+  if (value && typeof value === "object" && !Array.isArray(value)) { const measurement = value as Record<string, unknown>; if (typeof measurement.value === "number" && typeof measurement.unitCode === "string") return `${measurement.value} ${measurement.unitCode}`; }
+  return "?";
+}
+
+function isMissingAttribute(value: AttributeValue | undefined): boolean {
+  return value === undefined || value === null || value === "" || (Array.isArray(value) && value.length === 0);
+}
+
 function normalizeAttributeValue(value: unknown): AttributeValue {
   if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") return value;
   if (Array.isArray(value) && value.every((item) => typeof item === "string")) return value;
@@ -486,13 +503,14 @@ function normalizeAttributeValue(value: unknown): AttributeValue {
   return null;
 }
 
-function AttributeEditor({ field, value, disabled, onChange }: {
+function AttributeEditor({ field, value, disabled, onChange, idPrefix = "attribute" }: {
   field: CategoryAttribute;
   value: AttributeValue;
   disabled: boolean;
   onChange: (value: AttributeValue) => void;
+  idPrefix?: string;
 }) {
-  const id = `attribute-${field.code}`;
+  const id = `${idPrefix}-${field.code}`;
   const descriptionId = `${id}-description`;
   const label = <label htmlFor={id}>{humanizeCode(field.code)}{field.required && <> <span aria-hidden="true">*</span><span className={styles.visuallyHidden}> required</span></>}</label>;
   const description = <small id={descriptionId}>{field.required ? "Required before product review." : "Optional category-specific detail."}</small>;
