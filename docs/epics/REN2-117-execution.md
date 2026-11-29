@@ -7,7 +7,7 @@
 - Repository: `renivet-frontend`
 - Branch: `epic/REN2-117-v8-w1-w2`
 - Base: `origin/main` at `017e69c80e0555407177c55bab3dea252b323f5e` (fetched 2026-11-29)
-- Current child: REN2-119, W1 unified mobile/email authentication; REN2-118 foundation is committed.
+- Current child: REN2-120, W1 identity, membership, roles and permissions; REN2-119 implementation is committed with live-provider acceptance pending.
 - No code changes, branch changes, or deletions were made in other repositories at activation.
 
 ## Approved design authority
@@ -54,7 +54,8 @@
 |---|---|---|---|
 | REN2-118 | `e08b223819083bc9d2eb522e61309cfb421c9c1b` | lint/typecheck/tests/build PASS; Playwright shell states PASS | Committed on epic branch |
 | REN2-129 | `601079455323e068ef91ea6e151f8fbaccddfba9` | lint/typecheck/tests (266 pass, 6 skipped), `api:check` PASS; DB/Redis integration NOT EXECUTED | In progress; backend branch pushed |
-| REN2-119 | `faa55d4e22a7b6fc92b881d90f048142033c7a26` plus working changes | lint/typecheck/tests (131/131)/build PASS; email OTP contract tests PASS; Playwright desktop/mobile PASS | In progress; provider/session evidence pending |
+| REN2-119 | `faa55d4e22a7b6fc92b881d90f048142033c7a26`, `bdaee95fd40595107e12b3e48a5b14a57d6a0296` | lint/typecheck/tests/build and API contract checks PASS; Playwright desktop/mobile PASS | In progress; provider/session evidence pending |
+| REN2-120 | `191bd94` | lint/typecheck/tests (132/132)/build PASS; removed stale unsupported-invitation messaging | In progress; security/responsive acceptance pending |
 
 ### REN2-118 validation â€” 2026-11-29
 
@@ -74,13 +75,12 @@
 
 ![Keyboard-accessible mobile navigation drawer](evidence/REN2-118-operations-mobile-menu.png)
 
-### REN2-119 validation — 2026-11-29 (partial; API contract gap)
+### REN2-119 validation - 2026-11-29 (implementation in progress)
 
-- Live Linear scope reviewed; REN2-119 remains Backlog and is not marked complete.
-- Current W1 generated OpenAPI/backend identity implementation supports phone login/registration and email verification/password recovery; email OTP sign-in has now been added under REN2-129. Email/password and phone OTP use existing typed adapters; no simulated auth or privilege change was introduced.
-- Customer sign-in, registration and verification screens now use the V8 Phase 9.2 editorial authentication shell with the approved `w3-editorial.jpg` asset copied into the local public image bundle. Staff and account management shell routing remains outside this change.
-- `npm run lint` — PASS; `npm run build` — PASS; `npm run typecheck` — PASS; `npm test` — PASS, 130/130.
-- Playwright production render — PASS at 1440×1000 and 390×844; screenshots recorded below. Editorial asset was visibly rendered at desktop; mobile layout stacks with no editorial panel. Console had the expected unavailable backend auth request (503) and a missing favicon 404; no frontend runtime exception observed. Authenticated session and OTP delivery evidence NOT EXECUTED because no backend/provider environment is available.
+- Existing email/password registration and phone OTP flows remain connected through typed APIs. Email OTP sign-in is implemented against the purpose-bound `email_login` API in REN2-129. No mocked success or session was added.
+- Customer authentication uses the V8 Phase 9.2 editorial shell. Email registration displays owner-authorized provisional account-use copy for controlled development. The UI and API do not claim to persist consent evidence or define retention.
+- Lint, typecheck, frontend tests (131/131 at this commit), production build, generated API contract tests, and desktop/mobile Playwright layout checks PASS. Screenshots are recorded below.
+- Provider-backed OTP delivery, real session creation, replay/rate-limit integration, and destination preservation remain NOT EXECUTED pending the isolated test environment and test procedure the owner will provide after implementation.
 
 #### Browser evidence
 
@@ -88,10 +88,9 @@
 
 ![V8 customer sign-in at mobile width](evidence/REN2-119-sign-in-mobile.png)
 
-#### Remaining child acceptance
+![V8 email OTP sign-in at desktop width](evidence/REN2-119-email-otp-desktop.png)
 
-- Backend contract/implementation for email OTP sign-in is absent from current OpenAPI and backend purpose allowlist. Resolve the API prerequisite before claiming REN2-119 complete.
-- Live-provider delivery, negative API/replay/rate-limit behavior, destination-preserving authenticated session and keyboard/autofill evidence remain pending an authorized service environment and supported flow.
+![V8 email OTP sign-in at mobile width](evidence/REN2-119-email-otp-mobile.png)
 
 ### REN2-129 backend validation - 2026-11-29
 
@@ -112,3 +111,9 @@
 ![V8 email OTP sign-in at mobile width](evidence/REN2-119-email-otp-mobile.png)
 
 - Registration now shows the owner-authorized provisional account-use notice. The existing API accepts email/password and starts verification; no consent-evidence persistence or retention period is claimed.
+
+### REN2-120 validation - 2026-11-29 (incremental)
+
+- Removed the stale customer-facing notice claiming invitation APIs were not connected; the real team page uses the existing server-authorized list/invite/revoke APIs. Updated its 404 message to avoid exposing internal implementation status.
+- Added provisional account-use copy for controlled-development registration and regression assertions that internal policy/dependency status is not presented as a UX blocker.
+- `npm run lint`, `npm run typecheck`, `npm test` (132/132), and `npm run build` PASS. Live member/invitation API and cross-brand negative tests await the owner-provided isolated test environment.
