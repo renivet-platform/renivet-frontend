@@ -106,6 +106,16 @@ describe("W2 API proxy allowlist", () => {
     assert.equal(isSameOriginMutation(sameOrigin), true);
     assert.equal(isSameOriginMutation(crossOrigin), false);
   });
+
+  it("maps public home and permission-backed campaign routes without opening arbitrary paths", () => {
+    assert.equal(resolveW2BackendPath(["storefront", "home"], "GET"), "/api/v1/storefront/home");
+    assert.equal(resolveW2BackendPath(["storefront", "campaigns", productId, "image"], "GET"), `/api/v1/storefront/campaigns/${productId}/image`);
+    assert.equal(resolveW2BackendPath(["admin", "campaigns"], "GET"), "/api/v1/admin/campaigns");
+    assert.equal(resolveW2BackendPath(["admin", "campaigns"], "POST"), "/api/v1/admin/campaigns");
+    assert.equal(resolveW2BackendPath(["admin", "campaigns", productId], "PATCH"), `/api/v1/admin/campaigns/${productId}`);
+    assert.equal(resolveW2BackendPath(["admin", "campaigns", productId, "publish"], "POST"), `/api/v1/admin/campaigns/${productId}/publish`);
+    assert.equal(resolveW2BackendPath(["admin", "campaigns", "not-a-uuid", "publish"], "POST"), null);
+  });
 });
 
 describe("admin review proxy allowlist", () => {

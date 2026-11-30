@@ -15,6 +15,16 @@ export type W2Method = "GET" | "POST" | "PATCH" | "DELETE";
 /** Exact allowlist for the registered catalog APIs used by the first seller slice. */
 export function resolveW2BackendPath(segments: string[], method: string): string | null {
   if (segments.some((segment) => !segment || segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\"))) return null;
+  if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "home" && method === "GET") return "/api/v1/storefront/home";
+  if (segments[0] === "storefront" && segments[1] === "campaigns" && segments.length === 4 && uuid.test(segments[2]!) && segments[3] === "image" && method === "GET") return `/api/v1/storefront/campaigns/${segments[2]}/image`;
+  if (segments[0] === "admin" && segments[1] === "campaigns") {
+    if (segments.length === 2 && method === "GET") return "/api/v1/admin/campaigns";
+    if (segments.length === 2 && method === "POST") return "/api/v1/admin/campaigns";
+    if (segments.length === 3 && segments[2] === "media" && method === "POST") return "/api/v1/admin/campaigns/media";
+    if (segments.length === 4 && uuid.test(segments[2]!) && ["publish", "unpublish", "archive"].includes(segments[3]!) && method === "POST") return `/api/v1/admin/campaigns/${segments[2]}/${segments[3]}`;
+    if (segments.length === 3 && uuid.test(segments[2]!) && method === "PATCH") return `/api/v1/admin/campaigns/${segments[2]}`;
+    return null;
+  }
   if (segments[0] === "brand-applications") {
     if (segments.length === 1 && method === "POST") return "/api/v1/brand-applications";
     if (segments.length === 2 && segments[1] === "mine" && method === "GET") return "/api/v1/brand-applications/mine";
@@ -186,11 +196,11 @@ export function isSameOriginMutation(request: Request): boolean {
   } catch { return false; }
 }
 
-async function readJsonBody(request: Request): Promise<string | Response> {
+async function readJsonBody(request: Request, bodyLimit = maxBodyBytes): Promise<string | Response> {
   const contentType = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
   if (contentType !== "application/json") return jsonResponse({ code: "W2_REQUEST_INVALID", message: "The request is invalid." }, 415);
   const declaredLength = Number(request.headers.get("content-length"));
-  if (Number.isFinite(declaredLength) && declaredLength > maxBodyBytes) return jsonResponse({ code: "W2_REQUEST_INVALID", message: "The request is too large." }, 413);
+  if (Number.isFinite(declaredLength) && declaredLength > bodyLimit) return jsonResponse({ code: "W2_REQUEST_INVALID", message: "The request is too large." }, 413);
   const reader = request.body?.getReader();
   if (!reader) return jsonResponse({ code: "W2_REQUEST_INVALID", message: "The request is invalid." }, 400);
   const chunks: Uint8Array[] = [];
@@ -199,7 +209,7 @@ async function readJsonBody(request: Request): Promise<string | Response> {
     const { done, value } = await reader.read();
     if (done) break;
     byteLength += value.byteLength;
-    if (byteLength > maxBodyBytes) {
+    if (byteLength > bodyLimit) {
       await reader.cancel();
       return jsonResponse({ code: "W2_REQUEST_INVALID", message: "The request is too large." }, 413);
     }
@@ -251,7 +261,7 @@ export async function proxyW2Request(request: Request, segments: string[]): Prom
         || /\/products\/[0-9a-f-]{36}\/submit$/.test(backendPath)));
     if (requiresIfMatch && !request.headers.get("if-match")) return jsonResponse({ code: "W2_REQUEST_INVALID", message: "The request is invalid." }, 400);
     if (request.body !== null) {
-      const result = await readJsonBody(request);
+      const result = await readJsonBody(request, backendPath === "/api/v1/admin/campaigns/media" ? 14 * 1024 * 1024 : maxBodyBytes);
       if (result instanceof Response) return result;
       body = result;
     } else if (method !== "DELETE") {
@@ -270,6 +280,11 @@ export async function proxyW2Request(request: Request, segments: string[]): Prom
 
   try {
     const upstream = await fetch(targetUrl, { method, headers: upstreamHeaders, body, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12_000) });
+    if (backendPath.startsWith("/api/v1/storefront/campaigns/") && backendPath.endsWith("/image")) {
+      const contentType = upstream.headers.get("content-type") ?? "application/octet-stream";
+      const bytes = await upstream.arrayBuffer();
+      return new Response(bytes, { status: upstream.status, headers: new Headers({ "Content-Type": contentType, "Cache-Control": "public, max-age=60" }) });
+    }
     const headers = new Headers();
     for (const name of ["etag", "cache-control"]) {
       const value = upstream.headers.get(name);
