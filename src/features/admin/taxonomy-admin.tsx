@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getCurrentSession } from "@/features/identity/auth-api";
 import { W2ApiError, w2Request } from "@/features/seller/w2-catalog";
+import { buildCategoryTree, filterCategoryTree, type CategoryTreeNode } from "./taxonomy-tree";
 import styles from "./taxonomy-admin.module.css";
 
 type StoredRule = { code: string; requiredByDefault?: boolean; [key: string]: unknown };
@@ -21,6 +22,28 @@ function categoryStatus(category: Category): { label: string; tone: "live" | "re
   if (category.hasDraft) return { label: "Waiting for approval", tone: "waiting", note: "Another admin must review" };
   return { label: "Needs details", tone: "setup", note: "Select product details" };
 }
+function CategoryBranch({ nodes, selectedId, onChoose, depth = 0 }: {
+  nodes: readonly CategoryTreeNode<Category>[];
+  selectedId: string;
+  onChoose: (id: string) => void;
+  depth?: number;
+}) {
+  return <ul className={depth === 0 ? styles.categoryTree : styles.categoryChildren}>
+    {nodes.map(({ category, children }) => {
+      const status = categoryStatus(category);
+      return <li key={category.id}>
+        <button type="button" aria-pressed={selectedId === category.id}
+          className={selectedId === category.id ? styles.categorySelected : styles.categoryOption}
+          style={{ paddingInlineStart: 14 + Math.min(depth, 4) * 12 }} onClick={() => onChoose(category.id)}>
+          <span className={styles.categoryRowTop}><strong>{category.name}</strong><span className={styles.statusPill} data-tone={status.tone}>{status.label}</span></span>
+          <small>{status.note}{currentVersion(category) != null ? ` | Version ${currentVersion(category)}` : ""}</small>
+        </button>
+        {children.length > 0 && <CategoryBranch nodes={children} selectedId={selectedId} onChoose={onChoose} depth={depth + 1} />}
+      </li>;
+    })}
+  </ul>;
+}
+
 function savedSelection(category: Category | undefined): SelectedAttribute[] {
   return (category?.publishedRuleset?.attributes ?? []).filter(rule => typeof rule.code === "string").map(rule => ({ code: rule.code, required: rule.requiredByDefault === true }));
 }
@@ -53,8 +76,15 @@ export function TaxonomyAdminWorkspace() {
   const selected = useMemo(() => categories.find(x => x.id === categoryId),[categoryId,categories]);
   const pendingCategories = useMemo(() => categories.filter(category => category.hasDraft), [categories]);
   const leafCategories = useMemo(() => categories.filter(category => category.isLeaf), [categories]);
-  const available = useMemo(() => leafCategories.filter(category => (category.name + " " + category.code).toLowerCase().includes(search.toLowerCase()) &&
-    (filter === "all" || (filter === "live" ? isLive(category) : !isLive(category) && !category.retired))), [leafCategories, search, filter]);
+  const categoryTree = useMemo(() => buildCategoryTree(categories), [categories]);
+  const visibleTree = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    return filterCategoryTree(categoryTree, category => {
+      const matchesSearch = !query || `${category.name} ${category.code}`.toLocaleLowerCase().includes(query);
+      const matchesStatus = filter === "all" || (filter === "live" ? isLive(category) : !isLive(category) && !category.retired);
+      return matchesSearch && matchesStatus;
+    });
+  }, [categoryTree, search, filter]);
   const liveCount = leafCategories.filter(isLive).length;
   const readyCategories = leafCategories.filter(category => !isLive(category) && !category.retired && currentVersion(category) != null);
   const waitingCount = leafCategories.filter(category => category.hasDraft).length;
@@ -174,8 +204,8 @@ export function TaxonomyAdminWorkspace() {
   }
   return <main className={styles.simplePage} data-screen-id="AD-07">
     <header className={styles.simpleHeader}>
-      <div><p className={styles.simpleEyebrow}>CATALOGUE SETTINGS</p><h1>Taxonomy</h1><p>Create product categories, approve their details and make them available to brands.</p></div>
-      <div className={styles.headerActions}><button type="button" className={styles.simplePrimary} onClick={()=>{setCreating(true);setError("");}}>+ Create category</button><Link href="/operations/taxonomy" className={styles.reviewLink}>Review requests</Link></div>
+      <div><h1>Taxonomy</h1><p>Create product categories, approve their details and make them available to brands.</p></div>
+      <div className={styles.headerActions}><button type="button" className={styles.simplePrimary} onClick={()=>{setCreating(true);setError("");}}>Create category</button><Link href="/operations/taxonomy" className={styles.reviewLink}>Review requests</Link></div>
     </header>
     {!loading && <div className={styles.summaryGrid} aria-label="Category progress">
       <div className={styles.summaryMetric}><span className={styles.metricDotLive} aria-hidden="true"/><strong>{liveCount}</strong><span>Live categories</span></div>
@@ -221,8 +251,8 @@ export function TaxonomyAdminWorkspace() {
     </section>}
     {loading ? <p role="status">Loading categories and details…</p> : <div className={styles.simpleGrid}>
       <section className={styles.simpleCard} aria-labelledby="category-list-heading">
-        <h2 id="category-list-heading">Your categories</h2>
-        <p>Choose one to see its next step.</p>
+        <h2 id="category-list-heading">Category hierarchy</h2>
+        <p>Browse the tree and select a category to see its next step.</p>
         <input aria-label="Search categories" className={styles.searchBox} placeholder="Search by category name" value={search} onChange={e=>setSearch(e.currentTarget.value)} />
         <div className={styles.categoryFilters} role="group" aria-label="Filter categories">
           <button type="button" className={filter==="all"?styles.filterActive:styles.filterButton} aria-pressed={filter==="all"} onClick={()=>setFilter("all")}>All</button>
@@ -230,11 +260,9 @@ export function TaxonomyAdminWorkspace() {
           <button type="button" className={filter==="live"?styles.filterActive:styles.filterButton} aria-pressed={filter==="live"} onClick={()=>setFilter("live")}>Live</button>
         </div>
         <div className={styles.simpleCategoryList}>
-          {available.map(category=>{const status=categoryStatus(category);return <button type="button" key={category.id} aria-pressed={categoryId===category.id} className={categoryId===category.id?styles.categorySelected:styles.categoryOption} onClick={()=>chooseCategory(category.id)}>
-            <span className={styles.categoryRowTop}><strong>{category.name}</strong><span className={styles.statusPill} data-tone={status.tone}>{status.label}</span></span>
-            <small>{status.note}{currentVersion(category)!=null ? ` · Version ${currentVersion(category)}` : ""}</small>
-          </button>;})}
-          {!available.length && <p className={styles.emptyList}>No categories match. Try a different search or filter.</p>}
+          {visibleTree.length > 0
+            ? <CategoryBranch nodes={visibleTree} selectedId={categoryId} onChoose={chooseCategory} />
+            : <p className={styles.emptyList}>No categories match. Try a different search or filter.</p>}
         </div>
       </section>
       <section className={styles.simpleCard} aria-labelledby="category-editor-heading">
@@ -242,7 +270,8 @@ export function TaxonomyAdminWorkspace() {
           <div><p className={styles.detailEyebrow}>CATEGORY DETAILS</p><h2 id="category-editor-heading">{selected ? selected.name : "Select a category"}</h2></div>
           {selected && <span className={styles.statusPill} data-tone={categoryStatus(selected).tone}>{categoryStatus(selected).label}</span>}
         </div>
-        {!selected ? <div className={styles.welcomePanel}><strong>Choose a category to get started</strong><p>Select one from the list, or create a new category using the button above.</p></div> :
+        {!selected ? <div className={styles.welcomePanel}><strong>Choose a category to get started</strong><p>Select one from the hierarchy, or create a new category using the button above.</p></div> :
+        !selected.isLeaf ? <div className={styles.welcomePanel}><strong>Parent category</strong><p>Subcategories appear under this group. Product details are defined on leaf categories.</p>{!selected.retired && !isLive(selected) && currentVersion(selected) == null && <button type="button" className={styles.simpleSecondary} onClick={()=>{setNewName("");setNewCode("");setNewParentId(selected.id);setCreating(true);setError("");setNotice("");}}>Add subcategory</button>}</div> :
         <>
           {selected.retired ? <div className={styles.statePanel} role="status"><h3>This category has been retired</h3><p>A retired category cannot be made active again. Create a new category if you need to resume listings.</p></div> : null}
           {isLive(selected) && <div className={styles.livePanel} role="status"><span className={styles.stateIcon} aria-hidden="true">✓</span><div><h3>Category is live</h3><p>Brands can select this category when listing products. Version {currentVersion(selected)} is published.</p>{selected.hasDraft && <p>An updated version is also awaiting another admin’s approval.</p>}</div></div>}
@@ -277,6 +306,6 @@ export function TaxonomyAdminWorkspace() {
         </>}
       </section>
     </div>}
-    <p className={styles.simpleFooter}>New categories become available to brands after a second admin approves their details and an admin activates the approved category.</p>
+    <p className={styles.simpleFooter}>New categories appear in brand product forms after independent review and activation.</p>
   </main>;
 }

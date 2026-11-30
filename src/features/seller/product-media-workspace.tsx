@@ -25,11 +25,10 @@ const acceptedMime = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function uploadError(error: unknown): string {
   if (error instanceof W2ApiError) {
-    if (error.code === "BRAND_ACCESS_DENIED" || error.code === "MEDIA_ACCESS_DENIED") return "This brand needs media.write to upload photos and catalog.write to link them. Ask the brand owner to grant an authorized product-editor role. If this is your brand, apply the latest database migrations.";
+    if (error.code === "BRAND_ACCESS_DENIED" || error.code === "MEDIA_ACCESS_DENIED") return "You don’t have permission to upload or link photos for this brand. Ask a brand administrator to update your access.";
     if (error.code === "CSRF_REJECTED" || error.status === 401) return "Your sign-in has expired or the session check failed. Sign out, sign in again and retry.";
-    if (error.code === "AUTH_MFA_STEP_UP_REQUIRED") return "The backend still enforces the retired authenticator step-up. Run the current backend with deferred MFA policy.";
-    if (error.code === "MEDIA_STORAGE_UNAVAILABLE") return "Private image storage is not configured. Configure DigitalOcean Spaces on the backend.";
-    if (error.code === "MEDIA_SCANNER_UNAVAILABLE") return "The image scanner is unavailable. Configure ClamAV before trying again.";
+    if (error.code === "AUTH_MFA_STEP_UP_REQUIRED") return "Complete the additional sign-in verification, then try again.";
+    if (error.code === "MEDIA_STORAGE_UNAVAILABLE" || error.code === "MEDIA_SCANNER_UNAVAILABLE") return "Secure photo checks are temporarily unavailable. Your photo has not been attached. Try again shortly.";
     return error.message;
   }
   if (error instanceof AuthApiError) return error.message;
@@ -41,8 +40,9 @@ async function checksum(file: File): Promise<string> {
   return Array.from(new Uint8Array(hash), (value) => value.toString(16).padStart(2, "0")).join("");
 }
 
-function colourOf(options: Record<string, string>): string {
-  return options.color ?? options.colour ?? "";
+function colourOf(options: Record<string, unknown>): string {
+  const colour = options.color ?? options.colour;
+  return typeof colour === "string" ? colour : "";
 }
 function labelFor(value: string): string { return value.replaceAll("_", " "); }
 

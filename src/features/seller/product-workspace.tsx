@@ -169,7 +169,8 @@ export function ProductWorkspace({ brandId, mode = "list" }: { brandId: string; 
 
 
       {showForm && !loading && loadError && <div className={styles.errorPanel} role="alert"><strong>Categories could not be loaded</strong><p>{loadError}</p><button type="button" className={styles.secondaryButton} onClick={() => setReloadKey(value => value + 1)}>Retry loading categories</button></div>}
-      {showForm && <section className={styles.formPanel} aria-labelledby="draft-title">
+      {showForm && <div className={styles.editorLayout}>
+      <section className={styles.formPanel} aria-labelledby="draft-title">
         <div className={styles.formHeading}><div><p className={styles.kicker}>STEP 1 · PRODUCT BASICS</p><h2 id="draft-title">Create a product draft</h2><p>Choose a category and save the basics. Variants, images, pricing and evidence can be added later.</p></div><span className={styles.draftBadge}>SAVES AS DRAFT</span></div>
         <form onSubmit={createDraft} noValidate>
           <div className={styles.formGrid}>
@@ -195,9 +196,20 @@ export function ProductWorkspace({ brandId, mode = "list" }: { brandId: string; 
 
           {formError && <p className={styles.error} role="alert">{formError}</p>}
           {formNotice && <p className={styles.notice} role="status">{formNotice}</p>}
-          <div className={styles.formActions}><p><span aria-hidden="true">*</span> Required to create a draft</p><button className={styles.primaryButton} type="submit" disabled={saving || loading || Boolean(loadError) || !selectedCategory}>{saving ? "Saving draft…" : "Save draft"}</button></div>
+          <div className={styles.formActions}><p><span aria-hidden="true">*</span> Required to create a draft</p><button className={styles.primaryButton} type="submit" disabled={saving || loading || Boolean(loadError) || !selectedCategory}>{saving ? "Saving draft…" : "Save product draft"}</button></div>
         </form>
-      </section>}
+      </section>
+      <aside className={styles.readinessPanel} aria-labelledby="draft-readiness-title">
+        <h2 id="draft-readiness-title">Draft readiness</h2>
+        <dl>
+          <div><dt>Category</dt><dd>{selectedCategory ? categoryLabel(selectedCategory, categories) : "Not selected"}</dd></div>
+          <div><dt>SKU combinations</dt><dd>0</dd></div>
+          <div><dt>Saved photos</dt><dd>0</dd></div>
+        </dl>
+        <p className={styles.readinessNote}>Saving does not publish the product. An administrator reviews the exact revision before publication.</p>
+        <p className={styles.readinessHint}>After saving, continue in the editor to add sizes, colours, pricing, photography and evidence.</p>
+      </aside>
+      </div>}
 
       {mode === "list" && <section className={styles.catalogueControls} aria-label="Find and filter products">
         <label className={styles.visuallyHidden} htmlFor="product-search">Search by product name or style code</label>

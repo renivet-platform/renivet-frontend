@@ -13,7 +13,7 @@ type Reconciliation = { id: string; variantId: string; locationId: string; versi
 
 function errorMessage(error: unknown) {
   if (error instanceof W2ApiError) {
-    if (error.status === 404) return "The inventory ledger API is not active in this environment. In disposable local development, the backend requires RENIVET_INVENTORY_API_ENABLED=true after the reviewed stock migrations. It remains gated in shared environments until the security and inventory acceptance checks are approved.";
+    if (error.status === 404) return "Inventory records could not be loaded. No stock has been changed. Try again later or return to your product workspace.";
     if (error.status === 403) return "This account does not have permission to view inventory for the selected brand.";
     if (error.status === 401) return "Your session has expired. Sign in again and reopen the brand workspace.";
     if (error.status >= 500) return "The inventory ledger is temporarily unavailable. No stock has been changed.";

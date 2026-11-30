@@ -121,7 +121,7 @@ try {
   await command("Page.enable"); await command("Runtime.enable");
   const evaluate = async expression => (await command("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.value;
   const waitFor = async expression => { for (let i = 0; i < 80; i++) { const value = await evaluate(expression); if (value) return value; await sleep(100); } throw new Error("Timed out waiting for browser condition: " + expression + "\nPage: " + await evaluate("document.body.innerText")); };
-  const waitInteractive = id => waitFor(`(() => { const input=document.getElementById(${JSON.stringify(id)}); return !!input && Object.keys(input).some(key => key.startsWith('__reactProps')) })()`);
+  const waitInteractive = id => waitFor(`(() => { const input=document.getElementById(${JSON.stringify(id)}); return !!input && !input.disabled })()`);
   // CU-08 uses the approved compact "Email" tab; registration still says "Email and password".
   const selectEmailSignIn = async () => {
     const emailButton = "[...document.querySelectorAll('[aria-label=\"Sign-in method\"] button')].find(button => button.textContent.trim() === 'Email')";
@@ -302,7 +302,7 @@ try {
   await command("Page.navigate", { url: new URL("sign-in", base).href }); await selectEmailSignIn();
   await enter("signin-email", "seller@example.test"); await enter("signin-password", "pass1234"); await submit();
   await waitFor("location.pathname === '/brands/2a6b7c8d-1111-4111-8111-123456789abc/workspace'");
-  await waitFor("document.body.innerText.includes('workspace is not open yet')"); // The route may commit before its async server-rendered gate is visible.
+  await waitFor("document.body.innerText.includes('workspace is not available')"); // The route may commit before its async server-rendered gate is visible.
   await command("Page.navigate", { url: new URL("sign-in", base).href }); await selectEmailSignIn();
   await enter("signin-email", "multi-seller@example.test"); await enter("signin-password", "pass1234"); await submit();
   await waitFor("location.pathname === '/brands' && document.body.innerText.includes('Your brands')");

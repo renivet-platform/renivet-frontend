@@ -1,18 +1,108 @@
 @import "tailwindcss";
 
 @theme {
-  --color-forest: #1f5a45;
+  --color-forest: #354d3d;
+  --color-ink: #20242a;
+  --color-paper: #fbfaf7;
+  --color-operations-accent: #293e78;
 }
 
-:root{color-scheme:light;--ink:#1b2420;--ink-2:#44514a;--muted:#5d6963;--canvas:#f6f4ef;--surface:#fff;--surface-soft:#faf9f6;--surface-2:#faf9f6;--line:#e1ddd3;--control:#79817c;--primary:#1f5a45;--primary-strong:#163f31;--primary-soft:#e4eee8;--accent:#8f4424;--info:#1d4f86;--info-soft:#e8eff8;--warn:#7a4a00;--warn-soft:#fcefd6;--danger:#a3261b;--danger-soft:#fbe8e5;--success:#1d653a;--success-soft:#e3f2e8;--neutral-soft:#eceae4;--focus:#1d4f86;--radius:10px;--radius-sm:6px;--shadow:0 1px 2px #1b24200f,0 4px 14px #1b24200d;--font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;--serif:Georgia,"Times New Roman",serif;color-scheme:light;font-family:var(--font)}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.5 var(--font)}
-h1,h2,h3,h4{line-height:1.25;letter-spacing:-.01em}
-a{color:var(--primary);text-underline-offset:2px}
-button,input,select,textarea{font:inherit;color:inherit}
-button,input,select{min-height:44px}
-textarea{min-height:96px}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-::selection{background:var(--primary-soft);color:var(--primary-strong)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+:root {
+  color-scheme: light;
+  --ink: #1b2420;
+  --ink-2: #44514a;
+  --muted: #5d6963;
+  --canvas: #f6f4ef;
+  --surface: #fffefa;
+  --surface-soft: #f5f2ec;
+  --surface-2: #f5f2ec;
+  --line: #dedbd2;
+  --control: #89847b;
+  --primary: #354d3d;
+  --primary-strong: #263c30;
+  --primary-soft: #e5eae1;
+  --accent: #6a3b31;
+  --info: #293e78;
+  --info-soft: #e9edf8;
+  --warn: #8a5819;
+  --warn-soft: #f8f0df;
+  --danger: #a32936;
+  --danger-soft: #fff0f1;
+  --success: #1c6548;
+  --success-soft: #e5f1eb;
+  --neutral-soft: #eceae4;
+  --focus: #5975c7;
+  --radius: 12px;
+  --radius-sm: 7px;
+  --shadow: 0 1px 2px #20242a0d, 0 8px 24px #20242a0a;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --control-height: 40px;
+  font-family: var(--font);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 14px/1.55 var(--font);
+}
+h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.025em; }
+a { color: var(--primary); text-underline-offset: 2px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select { min-height: var(--control-height); }
+textarea { min-height: 96px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+::selection { background: var(--primary-soft); color: var(--primary-strong); }
+
+/* Customer and public brand surfaces use the warm editorial palette above.
+   Authenticated brand/admin workspaces use V8's neutral, navy-accented system. */
+[data-role="seller"],
+[data-role="admin"] {
+  --ink: #20242a;
+  --ink-2: #414854;
+  --muted: #626a75;
+  --canvas: #f4f5f7;
+  --surface: #fff;
+  --surface-soft: #f6f7f9;
+  --surface-2: #f6f7f9;
+  --line: #dfe2e7;
+  --control: #858d99;
+  --primary: #293e78;
+  --primary-strong: #1e305f;
+  --primary-soft: #e9edf8;
+  --accent: #293e78;
+  --info: #293e78;
+  --info-soft: #e9edf8;
+  --warn: #8a5819;
+  --warn-soft: #f8f0df;
+  --danger: #a32936;
+  --danger-soft: #fff0f1;
+  --success: #1c6548;
+  --success-soft: #e5f1eb;
+  --neutral-soft: #eceef2;
+  --focus: #5975c7;
+  --shadow: 0 1px 2px #20242a0d, 0 8px 24px #20242a0a;
+}
+
+@media (max-width: 680px) {
+  :root { --control-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

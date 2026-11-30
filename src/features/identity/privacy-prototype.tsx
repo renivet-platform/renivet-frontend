@@ -46,57 +46,35 @@ function PrivacyLayout({ screenId, active, title, lead, children }: {
   </div>;
 }
 
-function PendingConnection({ children }: { children: ReactNode }) {
-  return <div className={styles.pending} role="status">
-    <strong>Privacy services are not connected yet</strong>
-    <p>{children}</p>
-  </div>;
-}
 
 export function PrivacyPreferencesScreen() {
   return <PrivacyLayout screenId="CU-21A" active="preferences" title="Privacy & communication"
-    lead="Manage which updates you receive and see what Renivet records about your choices.">
-    <section className={styles.card} aria-labelledby="messages-title">
-      <h2 id="messages-title">Messages we always send</h2>
-      <p>Sign-in codes, order confirmations, delivery and refund updates are essential to operating your account; these cannot be switched off in marketing preferences.</p>
-      <h3>Optional updates</h3>
-      <fieldset className={styles.unavailableOptions} disabled aria-describedby="preferences-unavailable">
-        <legend className={styles.srOnly}>Marketing preferences (not yet available)</legend>
-        <label><input type="checkbox" /> New brands and collections by email</label>
-        <label><input type="checkbox" /> New brands and collections on WhatsApp</label>
-      </fieldset>
-      <PendingConnection>
-        Consent wording, current preference values, notice versions and the save API require approval. Checkboxes are disabled and no choice is assumed or recorded.
-      </PendingConnection>
-      <p id="preferences-unavailable" className={styles.note}>Saving marketing preferences will become available only when the secure consent API is implemented.</p>
+    lead="Find information about privacy and communications in the Renivet privacy notice.">
+    <section className={styles.card} aria-labelledby="notice-title">
+      <h2 id="notice-title">Privacy notice</h2>
+      <p>Read the privacy notice for information about personal data and communications.</p>
+      <Link href="/legal/privacy">Read the privacy notice</Link>
     </section>
-    <section className={styles.infoCard} aria-labelledby="consent-title">
-      <h2 id="consent-title">What you agreed to</h2>
-      <p>Your accepted notice version and date will appear here after the signed consent record API is available. We will not display the fictional consent details from the design prototype.</p>
-      <p>For account export or deletion information, see <Link href="/privacy/requests">Data requests</Link>.</p>
+    <section className={styles.infoCard} aria-labelledby="account-title">
+      <h2 id="account-title">Your account</h2>
+      <p>Go to account and security to manage your Renivet account.</p>
+      <Link href="/account">Open account and security</Link>
     </section>
   </PrivacyLayout>;
 }
 
 export function PrivacyRequestsScreen() {
   return <PrivacyLayout screenId="CU-21B" active="requests" title="Data requests"
-    lead="Ask for a copy of your data or request account deletion.">
+    lead="Read the privacy notice for information about personal data requests.">
     <section className={styles.card} aria-labelledby="requests-title">
-      <div className={styles.sectionHeading}><h2 id="requests-title">Your requests</h2><span className={styles.unavailableBadge}>Not connected</span></div>
-      <div className={styles.tableWrap} role="region" aria-label="Data request status">
-        <table><thead><tr><th scope="col">Request</th><th scope="col">Submitted</th><th scope="col">Status</th></tr></thead>
-          <tbody><tr><td colSpan={3} className={styles.empty}>Request history cannot be loaded until the authorized privacy request API is available. This does not mean that you have no requests.</td></tr></tbody>
-        </table>
-      </div>
-      <PendingConnection>
-        Export, deletion, identity re-verification, legal retention decisions and request tracking need an approved backend workflow. No request has been submitted from this screen.
-      </PendingConnection>
+      <h2 id="requests-title">Privacy information</h2>
+      <p>Read the privacy notice for information about Renivet and personal data.</p>
+      <Link href="/legal/privacy">Read the privacy notice</Link>
     </section>
-    <section className={styles.infoCard} aria-labelledby="handling-title">
-      <h2 id="handling-title">How data requests will work</h2>
-      <p>When Renivet enables this service, you will be asked to verify your identity before sensitive data is exported or an account deletion request is processed.</p>
-      <p>Any response timeline and legal exceptions will be shown only after the applicable policy and operations procedure are approved.</p>
-      <Link href="/legal/privacy">Read the current privacy notice</Link>
+    <section className={styles.infoCard} aria-labelledby="account-title">
+      <h2 id="account-title">Your account</h2>
+      <p>Return to your account to continue shopping and manage account security.</p>
+      <Link href="/account">Open account and security</Link>
     </section>
   </PrivacyLayout>;
 }

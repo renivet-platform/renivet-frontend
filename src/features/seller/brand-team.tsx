@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { createIdempotencyKey, W2ApiError, w2Request } from "@/features/seller/w2-catalog";
 import { getCurrentSession } from "@/features/identity/auth-api";
 import styles from "./team-exact.module.css";
@@ -20,7 +21,7 @@ const readableError = (error:unknown) => {
   if(error instanceof W2ApiError) {
     if(error.status===401) return "Your session has expired. Sign in again.";
     if(error.status===403) return "Only authorized brand owners can manage this team.";
-    if(error.status===404) return "Team management needs the updated Renivet backend API.";
+    if(error.status===404) return "This team could not be loaded. Try again shortly.";
     return error.message;
   }
   return "The team service could not be reached. Try again.";
@@ -36,6 +37,9 @@ export function BrandTeam({brandId}:{brandId:string}) {
   const [role,setRole]=useState<"catalogue_editor"|"stock_manager">("catalogue_editor");
   const [busy,setBusy]=useState(false);
   const [confirm,setConfirm]=useState<{kind:"remove"|"cancel";id:string;person:string}|null>(null);
+  const inviteTriggerRef=useRef<HTMLButtonElement>(null);
+  const inviteDialogRef=useRef<HTMLElement>(null);
+  const inviteWasOpen=useRef(false);
 
   const load=useCallback(async()=>{
     setLoading(true);setError("");
@@ -46,6 +50,30 @@ export function BrandTeam({brandId}:{brandId:string}) {
     finally { setLoading(false); }
   },[brandId]);
   useEffect(()=>{void load();},[load]);
+
+  useEffect(()=>{
+    if(inviteOpen){
+      if(!inviteWasOpen.current) inviteDialogRef.current?.querySelector<HTMLElement>("input:not(:disabled),button:not(:disabled)")?.focus();
+      inviteWasOpen.current=true;
+    }else if(inviteWasOpen.current){
+      inviteWasOpen.current=false;
+      inviteTriggerRef.current?.focus();
+    }
+  },[inviteOpen]);
+
+  function handleInviteKeyDown(event: KeyboardEvent<HTMLElement>){
+    if(event.key==="Escape"){
+      if(!busy) setInviteOpen(false);
+      return;
+    }
+    if(event.key!=="Tab") return;
+    const controls=inviteDialogRef.current?.querySelectorAll<HTMLElement>("button:not(:disabled),input:not(:disabled),[tabindex]:not([tabindex=\"-1\"])");
+    if(!controls?.length) return;
+    const first=controls[0]!;
+    const last=controls[controls.length-1]!;
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+    else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+  }
 
   const write=async(kind:"invite"|"remove"|"cancel",id?:string)=>{
     setBusy(true);setError("");setNotice("");
@@ -70,7 +98,7 @@ export function BrandTeam({brandId}:{brandId:string}) {
   return <main className={styles.page} data-screen-id="SE-20C" aria-labelledby="team-title">
     <header className={styles.header}>
       <div><h1 id="team-title">Team &amp; access</h1><p>Who can work on this brand, and what they can do.</p></div>
-      <button className={styles.primary} type="button" onClick={()=>setInviteOpen(true)} disabled={busy||loading||Boolean(error)}>Invite someone</button>
+      <button ref={inviteTriggerRef} className={styles.primary} type="button" onClick={()=>setInviteOpen(true)} disabled={busy||loading||Boolean(error)}>Invite someone</button>
     </header>
     {error&&<div className={styles.error} role="alert"><strong>Team access unavailable</strong><p>{error}</p><button type="button" onClick={()=>void load()}>Retry</button></div>}
     {notice&&<p className={styles.success} role="status">{notice}</p>}
@@ -106,14 +134,14 @@ export function BrandTeam({brandId}:{brandId:string}) {
       </aside>
     </div>
     {inviteOpen&&<div className={styles.modalScrim} role="presentation">
-      <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="invite-title">
+      <section ref={inviteDialogRef} className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="invite-title" aria-describedby="invite-description" onKeyDown={handleInviteKeyDown}>
         <header><h2 id="invite-title">Invite someone</h2><button type="button" className={styles.close} aria-label="Close" onClick={()=>setInviteOpen(false)} disabled={busy}>×</button></header>
         <form onSubmit={event=>{event.preventDefault();void write("invite");}}>
           <label htmlFor="invite-email">Work email</label>
           <input id="invite-email" type="email" required maxLength={254} autoComplete="off" placeholder="colleague@example.com" value={email} onChange={event=>setEmail(event.currentTarget.value)} />
           <fieldset><legend>Role</legend>{presetRoles.filter(item=>item.id!=="brand_owner").map(item=>
             <label className={styles.roleOption} key={item.id}><input type="radio" name="invite-role" checked={role===item.id} onChange={()=>setRole(item.id as "catalogue_editor"|"stock_manager")}/><span><strong>{item.name}</strong><small>{item.description}</small></span></label>)}</fieldset>
-          <p className={styles.muted}>The invitation expires in 7 days. It grants access to this brand only after the recipient accepts using the same verified email.</p>
+          <p id="invite-description" className={styles.muted}>The invitation expires in 7 days. It grants access to this brand only after the recipient accepts using the same verified email.</p>
           <div className={styles.dialogActions}><button type="button" onClick={()=>setInviteOpen(false)} disabled={busy}>Cancel</button><button className={styles.primary} type="submit" disabled={busy}>{busy?"Sending…":"Send invite"}</button></div>
         </form>
       </section>

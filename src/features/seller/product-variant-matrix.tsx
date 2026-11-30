@@ -13,6 +13,17 @@ type PendingRow = { key: string; size: string; colour: string; options: Record<s
 
 function idFor(size: string, colour: string): string { return JSON.stringify([size, colour]); }
 function readable(code: string): string { return code.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+function optionLabel(value: unknown, fallback: string): string {
+  if (typeof value === "string") return readable(value);
+  if (typeof value === "number") return String(value);
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (Array.isArray(value)) return value.map((entry) => optionLabel(entry, "")).filter(Boolean).join(", ") || fallback;
+  if (value && typeof value === "object") {
+    const measurement = value as Record<string, unknown>;
+    if (typeof measurement.value === "number" && typeof measurement.unitCode === "string") return `${measurement.value} ${measurement.unitCode}`;
+  }
+  return fallback;
+}
 function skuPiece(text: string): string { return text.normalize("NFKD").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").toUpperCase(); }
 function suggestedSku(style: string, size: string, colour: string): string {
   const suffix = "-" + skuPiece(colour).slice(0, 10) + "-" + skuPiece(size).slice(0, 8);
@@ -52,7 +63,7 @@ export function ProductVariantMatrix({ brandId, productId, product, fields, edit
     event.preventDefault(); setError(""); setNotice("");
     const field = type === "size" ? sizeField : colourField;
     const value = (type === "size" ? sizeInput : colourInput).trim();
-    if (!field) { setError("This category has no " + type + " variant rule in its published schema."); return; }
+    if (!field) { setError("This category does not define a " + type + " option. Use Advanced SKU options below to add an individual variant."); return; }
     if (!value || value.length > 128) { setError("Choose a " + type + " from the category options."); return; }
     if (field.type === "enum" && !field.allowedValues?.includes(value)) {
       setError("Choose an approved " + type + " from this category."); return;
@@ -77,7 +88,7 @@ export function ProductVariantMatrix({ brandId, productId, product, fields, edit
     }
     const unsupported = fields.filter((field) => field.required && field.code !== sizeField?.code && field.code !== colourField?.code);
     if (unsupported.length) {
-      setError("This category also requires these variant details: " + unsupported.map((field) => readable(field.code)).join(", ") + ". Use Advanced SKU options or update the category configuration before generating a matrix.");
+      setError("Complete the additional SKU details in Advanced SKU options below: " + unsupported.map((field) => readable(field.code)).join(", ") + ".");
       return;
     }
     setBusy(true);
@@ -123,7 +134,7 @@ export function ProductVariantMatrix({ brandId, productId, product, fields, edit
 
   return <div className={ui.matrix}>
     <div className={ui.matrixHeading}><div><h2 id="variants-heading">Sizes &amp; colours</h2><p>Add each size and colour once. Every combination becomes a SKU; remove combinations you do not make.</p></div><span>{total} SKU{total === 1 ? "" : "s"}</span></div>
-    {!supportsMatrix && <div className={styles.error} role="alert">The published category schema has no usable size and colour variant fields. A platform taxonomy admin must publish those fields before size/colour SKUs can be created. You can still use Advanced SKU options below for other supported variant fields.</div>}
+    {!supportsMatrix && <p className={ui.muted}>This category does not have both size and colour axes for matrix entry. Use Advanced SKU options below to add individual variants using the fields in its published schema.</p>}
     {supportsMatrix && <>
       <div className={ui.optionGroups}>
         {(["size","colour"] as const).map((kind) => {
@@ -144,7 +155,7 @@ export function ProductVariantMatrix({ brandId, productId, product, fields, edit
         <caption className={styles.visuallyHidden}>Size and colour product SKU matrix</caption>
         <thead><tr><th>Variant</th><th>SKU code</th><th>Status</th><th>Action</th></tr></thead>
         <tbody>
-          {saved.map((variant) => <tr key={variant.id}><th scope="row">{readable(variant.options[colourField?.code ?? "color"] ?? "Option")} · {variant.options[sizeField?.code ?? "size"] ?? "Size"}</th><td className={ui.skuCode}>{variant.sku}</td><td><span className={ui.savedTag}>Saved</span></td><td><span className={ui.muted}>Use Advanced options to edit or deactivate</span></td></tr>)}
+          {saved.map((variant) => <tr key={variant.id}><th scope="row">{optionLabel(variant.options[colourField?.code ?? "color"], "Option")} · {optionLabel(variant.options[sizeField?.code ?? "size"], "Size")}</th><td className={ui.skuCode}>{variant.sku}</td><td><span className={ui.savedTag}>Saved</span></td><td><span className={ui.muted}>Use Advanced options to edit or deactivate</span></td></tr>)}
           {candidateRows.filter((row) => !hasVariantCombination(row.options, product.variants)).map((row) => <tr key={row.key}>
             <th scope="row">{readable(row.colour)} · {row.size}</th>
             <td><input className={ui.skuInput} aria-label={"SKU code for " + row.colour + " " + row.size} value={row.sku} maxLength={40} disabled={!editable || busy || excluded.includes(row.key)} onChange={(event) => setSkuOverrides((previous) => ({ ...previous, [row.key]: event.target.value.toUpperCase() }))} /></td>

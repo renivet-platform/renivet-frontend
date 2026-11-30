@@ -11,7 +11,9 @@ describe("REN2-100 authenticated admin review console", () => {
     assert.match(source, /global admin permission/);
     assert.match(source, /Queue is empty/);
     assert.match(source, /Retry/);
-    assert.match(source, /EXACT PERSISTED ITEM/);
+    assert.match(source, /Review details/);
+    assert.match(source, /w2Request<ReviewItem>\(\["admin", "reviews", active, initialItemId\]/);
+    assert.doesNotMatch(source, /EXACT PERSISTED ITEM|LIVE REVIEW QUEUE|Authenticated review/);
     assert.doesNotMatch(source, /No protected data is loaded/);
     assert.doesNotMatch(source, /Review action unavailable/);
   });

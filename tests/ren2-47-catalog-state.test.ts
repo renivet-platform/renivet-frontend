@@ -38,6 +38,13 @@ describe("REN2-97 SKU option uniqueness", () => {
     const current = [{ id: "sku-1", options: { color: "Blue", size: "M" }, variantState: "DRAFT" }];
     assert.equal(hasVariantCombination({ size: "M", color: "Blue" }, current, "sku-1"), false);
   });
+
+  it("canonicalizes nested typed values while retaining array order", () => {
+    const left = { sleeve: { unitCode: "cm", value: 19.5 }, materials: ["cotton", "linen"] };
+    const right = { materials: ["cotton", "linen"], sleeve: { value: 19.5, unitCode: "cm" } };
+    assert.equal(canonicalVariantOptions(left), canonicalVariantOptions(right));
+    assert.equal(hasVariantCombination(left, [{ options: right, variantState: "DRAFT" }]), true);
+  });
 });
 
 describe("REN2-97 price proposal editor", () => {

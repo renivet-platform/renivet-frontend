@@ -85,11 +85,17 @@ export function categoryDraftVersion(category: Category): number {
   return category.currentSchemaVersion;
 }
 
-export function canonicalVariantOptions(options: Record<string, string>): string {
-  return JSON.stringify(Object.fromEntries(Object.entries(options).sort(([left], [right]) => left.localeCompare(right))));
+function stableValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stableValue);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value as Record<string, unknown>).sort(([left], [right]) => left.localeCompare(right)).map(([key, nested]) => [key, stableValue(nested)]));
+  return value;
 }
 
-export function hasVariantCombination(options: Record<string, string>, variants: Array<{ id?: string; options: Record<string, string>; variantState: string }>, exceptVariantId?: string): boolean {
+export function canonicalVariantOptions(options: Record<string, unknown>): string {
+  return JSON.stringify(stableValue(options));
+}
+
+export function hasVariantCombination(options: Record<string, unknown>, variants: Array<{ id?: string; options: Record<string, unknown>; variantState: string }>, exceptVariantId?: string): boolean {
   const signature = canonicalVariantOptions(options);
   return variants.some((variant) => (!exceptVariantId || variant.id !== exceptVariantId) && variant.variantState !== "INACTIVE" && canonicalVariantOptions(variant.options) === signature);
 }

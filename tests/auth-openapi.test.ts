@@ -5,7 +5,7 @@ import test from "node:test";
 
 const snapshotPath = fileURLToPath(new URL("../openapi/renivet-backend.openapi.json", import.meta.url));
 
-test("auth OpenAPI snapshot exposes only the implemented registration, session, phone, and challenge operations", () => {
+test("auth OpenAPI snapshot exposes the implemented registration, session, phone, verified-email OTP, and challenge operations", () => {
   const contract = JSON.parse(readFileSync(snapshotPath, "utf8")) as {
     paths?: Record<string, Record<string, unknown>>;
     components?: { schemas?: Record<string, unknown> };
@@ -55,7 +55,9 @@ test("auth OpenAPI snapshot exposes only the implemented registration, session, 
   const issuePurpose = (schemas.OtpIssueRequestDto as { properties?: Record<string, { enum?: string[] }> } | undefined)?.properties?.purpose?.enum ?? [];
   const verifyPurpose = (schemas.OtpVerifyRequestDto as { properties?: Record<string, { enum?: string[] }> } | undefined)?.properties?.purpose?.enum ?? [];
   assert.ok(issuePurpose.includes("phone_registration"), "challenge contract exposes the passwordless registration purpose");
+  assert.ok(issuePurpose.includes("email_login"), "challenge contract exposes the verified-email sign-in purpose");
   assert.ok(verifyPurpose.includes("phone_registration"), "verification contract exposes the passwordless registration purpose");
+  assert.ok(verifyPurpose.includes("email_login"), "verification contract exposes the verified-email sign-in purpose");
   assert.match(challengeDescription, /phone_registration creates a pending, passwordless phone account/i);
   assert.match(verifyDescription, /phone_registration atomically activates its passwordless pending account/i);
 

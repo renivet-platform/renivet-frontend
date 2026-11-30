@@ -27,4 +27,6 @@ test("REN2-125 distinguishes upload authorization, session protection and unavai
     assert.ok(source.includes(code), `Expected actionable handling of ${code}`);
   }
   assert.match(source, /uploadError\(caught\)/);
+  assert.doesNotMatch(source, /Configure (?:DigitalOcean Spaces|ClamAV)|apply the latest database migrations|retired authenticator step-up/);
+  assert.match(source, /Secure photo checks are temporarily unavailable\. Your photo has not been attached\. Try again shortly\./);
 });
