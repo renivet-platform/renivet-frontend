@@ -58,6 +58,7 @@ export function PrivacyPreferencesScreen() {
     <section className={styles.infoCard} aria-labelledby="account-title">
       <h2 id="account-title">Your account</h2>
       <p>Go to account and security to manage your Renivet account.</p>
+      <p role="status">Privacy preferences are not connected in this environment, so no changes are submitted.</p>
       <Link href="/account">Open account and security</Link>
     </section>
   </PrivacyLayout>;
@@ -74,6 +75,7 @@ export function PrivacyRequestsScreen() {
     <section className={styles.infoCard} aria-labelledby="account-title">
       <h2 id="account-title">Your account</h2>
       <p>Return to your account to continue shopping and manage account security.</p>
+      <p role="status">Data requests are not connected in this environment, so no request is submitted.</p>
       <Link href="/account">Open account and security</Link>
     </section>
   </PrivacyLayout>;
