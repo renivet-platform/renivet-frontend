@@ -121,7 +121,7 @@ try {
   await command("Page.enable"); await command("Runtime.enable");
   const evaluate = async expression => (await command("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.value;
   const waitFor = async expression => { for (let i = 0; i < 80; i++) { const value = await evaluate(expression); if (value) return value; await sleep(100); } throw new Error("Timed out waiting for browser condition: " + expression + "\nPage: " + await evaluate("document.body.innerText")); };
-  const waitInteractive = id => waitFor(`(() => { const input=document.getElementById(${JSON.stringify(id)}); return !!input && Object.keys(input).some(key => key.startsWith('__reactProps')) })()`);
+  const waitInteractive = id => waitFor(`(() => { const input=document.getElementById(${JSON.stringify(id)}); return !!input && !input.disabled })()`);
   // CU-08 uses the approved compact "Email" tab; registration still says "Email and password".
   const selectEmailSignIn = async () => {
     const emailButton = "[...document.querySelectorAll('[aria-label=\"Sign-in method\"] button')].find(button => button.textContent.trim() === 'Email')";
