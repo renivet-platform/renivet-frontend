@@ -203,8 +203,8 @@ export function SignInForm({ nextPath, screenId = "CU-08" }: { nextPath?: string
         <button className={styles.primaryButton} type="submit" disabled={busy}>{busy ? "Sending code…" : "Continue"}</button>
       </form> : <form className={styles.form} onSubmit={verifyCode}>
         <FormMessage error={error} status={status} />
-        <div className={styles.field}><label className={styles.label} htmlFor="signin-otp-code">Six-digit sign-in code</label>
-          <OtpInput inputRef={codeInput} id="signin-otp-code" value={code} onChange={setCode} describedBy="signin-code-hint" invalid={Boolean(error)} />
+        <div className={styles.field}><label className={styles.label} htmlFor={challengeChannel === "phone" ? "signin-phone-code" : "signin-otp-code"}>Six-digit sign-in code</label>
+          <OtpInput inputRef={codeInput} id={challengeChannel === "phone" ? "signin-phone-code" : "signin-otp-code"} value={code} onChange={setCode} describedBy="signin-code-hint" invalid={Boolean(error)} />
           <p id="signin-code-hint" className={styles.hint}>Never share this code.</p></div>
         <button className={styles.primaryButton} type="submit" disabled={busy}>{busy ? "Signing in…" : "Verify code and sign in"}</button>
         <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => void resendCode()}>{busy ? "Sending…" : "Resend code"}</button>
