@@ -4,7 +4,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const maxBodyBytes = 64 * 1024;
 const maxResponseBytes = 1024 * 1024;
 const catalogueQueryKeys = new Set(["search", "status", "brandId", "sort", "offset", "limit"]);
-const queryKeys = new Set(["q", "cursor", "limit", "categoryId", "brandId", "reviewState", "visibility", "variantId", "locationId"]);
+const queryKeys = new Set(["q", "cursor", "limit", "categoryId", "brandId", "size", "colour", "color", "minPrice", "maxPrice", "sustainability", "sort", "reviewState", "visibility", "variantId", "locationId"]);
 
 export function w2PortalEnabled(value = process.env.RENIVET_W2_PORTAL_ENABLED): boolean {
   return value === "true";
