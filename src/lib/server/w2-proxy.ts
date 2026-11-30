@@ -16,6 +16,12 @@ export type W2Method = "GET" | "POST" | "PATCH" | "DELETE";
 export function resolveW2BackendPath(segments: string[], method: string): string | null {
   if (segments.some((segment) => !segment || segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\"))) return null;
   if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "home" && method === "GET") return "/api/v1/storefront/home";
+  if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "policies" && method === "GET") return "/api/v1/storefront/policies";
+  if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "personalization" && method === "GET") return "/api/v1/storefront/personalization";
+  if (segments[0] === "storefront" && segments.length === 3 && segments[1] === "personalization" && segments[2] === "consent" && method === "POST") return "/api/v1/storefront/personalization/consent";
+  if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "personalization" && method === "DELETE") return "/api/v1/storefront/personalization";
+  if (segments[0] === "storefront" && segments.length === 3 && segments[1] === "recent" && ["views", "searches"].includes(segments[2]!) && method === "POST") return `/api/v1/storefront/recent/${segments[2]}`;
+  if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "recent" && method === "DELETE") return "/api/v1/storefront/recent";
   if (segments[0] === "storefront" && segments[1] === "campaigns" && segments.length === 4 && uuid.test(segments[2]!) && segments[3] === "image" && method === "GET") return `/api/v1/storefront/campaigns/${segments[2]}/image`;
   if (segments[0] === "admin" && segments[1] === "campaigns") {
     if (segments.length === 2 && method === "GET") return "/api/v1/admin/campaigns";
@@ -23,6 +29,14 @@ export function resolveW2BackendPath(segments: string[], method: string): string
     if (segments.length === 3 && segments[2] === "media" && method === "POST") return "/api/v1/admin/campaigns/media";
     if (segments.length === 4 && uuid.test(segments[2]!) && ["publish", "unpublish", "archive"].includes(segments[3]!) && method === "POST") return `/api/v1/admin/campaigns/${segments[2]}/${segments[3]}`;
     if (segments.length === 3 && uuid.test(segments[2]!) && method === "PATCH") return `/api/v1/admin/campaigns/${segments[2]}`;
+    return null;
+  }
+  if (segments[0] === "admin" && segments[1] === "policies") {
+    if (segments.length === 2 && method === "GET") return "/api/v1/admin/policies";
+    if (segments.length === 2 && method === "POST") return "/api/v1/admin/policies";
+    if (segments.length === 4 && uuid.test(segments[2]!) && segments[3] === "preview" && method === "GET") return `/api/v1/admin/policies/${segments[2]}/preview`;
+    if (segments.length === 4 && uuid.test(segments[2]!) && ["approve", "publish", "archive"].includes(segments[3]!) && method === "POST") return `/api/v1/admin/policies/${segments[2]}/${segments[3]}`;
+    if (segments.length === 3 && uuid.test(segments[2]!) && method === "PATCH") return `/api/v1/admin/policies/${segments[2]}`;
     return null;
   }
   if (segments[0] === "brand-applications") {

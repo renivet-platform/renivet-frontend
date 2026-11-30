@@ -116,6 +116,16 @@ describe("W2 API proxy allowlist", () => {
     assert.equal(resolveW2BackendPath(["admin", "campaigns", productId, "publish"], "POST"), `/api/v1/admin/campaigns/${productId}/publish`);
     assert.equal(resolveW2BackendPath(["admin", "campaigns", "not-a-uuid", "publish"], "POST"), null);
   });
+
+  it("maps policy and consent routes while rejecting malformed policy identifiers", () => {
+    assert.equal(resolveW2BackendPath(["storefront", "policies"], "GET"), "/api/v1/storefront/policies");
+    assert.equal(resolveW2BackendPath(["storefront", "personalization", "consent"], "POST"), "/api/v1/storefront/personalization/consent");
+    assert.equal(resolveW2BackendPath(["storefront", "recent", "views"], "POST"), "/api/v1/storefront/recent/views");
+    assert.equal(resolveW2BackendPath(["storefront", "recent"], "DELETE"), "/api/v1/storefront/recent");
+    assert.equal(resolveW2BackendPath(["admin", "policies"], "GET"), "/api/v1/admin/policies");
+    assert.equal(resolveW2BackendPath(["admin", "policies", productId, "preview"], "GET"), `/api/v1/admin/policies/${productId}/preview`);
+    assert.equal(resolveW2BackendPath(["admin", "policies", "not-a-uuid", "publish"], "POST"), null);
+  });
 });
 
 describe("admin review proxy allowlist", () => {

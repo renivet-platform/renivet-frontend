@@ -62,5 +62,6 @@
 .policyPending { padding:14px 15px; background:#fcefd6; border:1px solid #e4d0a7; border-radius:8px; margin-bottom:17px; }
 .policyPending strong { color:#7a4a00; font-size:14px; }
 .policyPending p { margin:5px 0 0; color:#735a31; font-size:13px; line-height:1.5; }
+.policyBody { white-space: pre-wrap; line-height: 1.7; color:#314c5d; margin: 18px 0; }
 @media(max-width:740px){.brandPreviewGrid {grid-template-columns:1fr;}.brandProductPreview>div{grid-template-columns:repeat(3,minmax(0,1fr));}.brandPreviewCard{min-height:90px}.brandPreviewPattern{width:62px;height:62px;}}
 @media(max-width:440px){.brandProductPreview>div{gap:7px}.policyCard{padding:19px 16px}.brandPreviewGrid{gap:9px}.brandPreviewCard{padding:11px;}.productActions .action {width:100%;}}
