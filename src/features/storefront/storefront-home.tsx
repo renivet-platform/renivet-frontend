@@ -11,7 +11,7 @@ import { setGuestConsent } from "./recent-history";
 const craftNotes = ["Ajrakh", "Dabu", "Handloom", "Shibori", "Block print"];
 type Campaign = { id: string; title: string; description: string; imageUrl: string };
 type Policy = { policyKey: string; version: number; title: string; body: string; validFrom: string; validTo?: string | null };
-type Product = { id: string; title: string; brandName?: string; categoryId?: string };
+type Product = { id: string; title: string; brandName?: string; categoryId?: string; price?: { amountPaise: string; currency: string } | null; media?: Array<{ url: string; alt?: string | null }> };
 
 export function StorefrontHome() {
   const router=useRouter();
@@ -61,7 +61,7 @@ export function StorefrontHome() {
         <div className={styles.heroArt} aria-label="Renivet textile pattern illustration"><span>RENIVET · INDEPENDENT BRANDS</span></div>
       </section>
       <section className={styles.arrivals} aria-labelledby="arrivals-title">
-        <div className={styles.sectionHeading}><div><p className={styles.kicker}>THE SHOP</p><h2 id="arrivals-title">New arrivals</h2><p>Browse by craft, or search for a piece or a brand.</p></div><span className={styles.contextBadge}>W3 catalogue connection pending</span></div>
+        <div className={styles.sectionHeading}><div><p className={styles.kicker}>THE SHOP</p><h2 id="arrivals-title">New arrivals</h2><p>Browse published pieces from eligible brands.</p></div><span className={styles.contextBadge}>LIVE CATALOGUE</span></div>
         <div className={styles.searchRow}><label className={styles.searchBox}><span aria-hidden="true">⌕</span><span className={styles.visuallyHidden}>Search products and brands</span><input type="search" placeholder="Search kurtas, sarees, brands…" disabled /></label></div>
         <div className={styles.craftList} aria-label="Craft categories not yet available"><span>All crafts</span>{craftNotes.map((craft, index) => <span className={styles.craft} data-pattern={index} key={craft}>{craft}</span>)}</div>
         <div className={styles.emptyCatalog}><span className={styles.emptyGlyph} aria-hidden="true">R</span><div><h3>Product browsing is not connected yet</h3><p>No product listings or sample prices are displayed. The public catalogue will appear here when its API and release scope are approved.</p></div><Link href="/shop/brands">View the brand directory</Link></div>

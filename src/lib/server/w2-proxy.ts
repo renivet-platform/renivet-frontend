@@ -4,7 +4,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const maxBodyBytes = 64 * 1024;
 const maxResponseBytes = 1024 * 1024;
 const catalogueQueryKeys = new Set(["search", "status", "brandId", "sort", "offset", "limit"]);
-const queryKeys = new Set(["cursor", "limit", "categoryId", "reviewState", "visibility", "variantId", "locationId"]);
+const queryKeys = new Set(["q", "cursor", "limit", "categoryId", "brandId", "reviewState", "visibility", "variantId", "locationId"]);
 
 export function w2PortalEnabled(value = process.env.RENIVET_W2_PORTAL_ENABLED): boolean {
   return value === "true";
@@ -17,6 +17,9 @@ export function resolveW2BackendPath(segments: string[], method: string): string
   if (segments.some((segment) => !segment || segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\"))) return null;
   if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "home" && method === "GET") return "/api/v1/storefront/home";
   if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "policies" && method === "GET") return "/api/v1/storefront/policies";
+  if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "categories" && method === "GET") return "/api/v1/storefront/categories";
+  if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "products" && method === "GET") return "/api/v1/storefront/products";
+  if (segments[0] === "storefront" && segments.length === 3 && segments[1] === "products" && uuid.test(segments[2]!) && method === "GET") return `/api/v1/storefront/products/${segments[2]}`;
   if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "personalization" && method === "GET") return "/api/v1/storefront/personalization";
   if (segments[0] === "storefront" && segments.length === 3 && segments[1] === "personalization" && segments[2] === "consent" && method === "POST") return "/api/v1/storefront/personalization/consent";
   if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "personalization" && method === "DELETE") return "/api/v1/storefront/personalization";
