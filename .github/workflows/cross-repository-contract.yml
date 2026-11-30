@@ -1,0 +1,35 @@
+name: Cross-repository OpenAPI contract
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out frontend
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test drift and missing-source detection
+        run: node --test tests/ren2-177-cross-repo-contract.test.mjs
+      - name: Check out authoritative backend main (read-only token)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: renivet-platform/renivet-backend
+          ref: main
+          token: ${{ secrets.RENIVET_BACKEND_CONTRACT_READ_TOKEN }}
+          path: .backend-contract-source
+          sparse-checkout: openapi/renivet.openapi.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Compare frontend snapshot with backend main
+        run: |
+          echo "Backend contract commit: $(git -C .backend-contract-source rev-parse HEAD)"
+          node scripts/check-backend-contract.mjs .backend-contract-source/openapi/renivet.openapi.json openapi/renivet-backend.openapi.json
