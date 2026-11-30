@@ -29,7 +29,7 @@ import styles from "./auth.module.css";
 
 function messageFor(error: unknown): string {
   if (!(error instanceof AuthApiError)) return "We could not complete this request. Please try again.";
-  if (error.code === "AUTHENTICATION_FAILED") return "We couldnâ€™t sign you in with those details.";
+  if (error.code === "AUTHENTICATION_FAILED") return "We couldn’t sign you in with those details.";
   if (error.code === "AUTH_RATE_LIMITED") return "Too many attempts. Please wait a little and try again.";
   if (error.code === "AUTH_INPUT_INVALID") return "Please check the information and try again.";
   if (error.status === 503) return "Authentication is temporarily unavailable. Please try again shortly.";
@@ -508,7 +508,7 @@ export function AccountSession() {
     finally { setSignOutBusy(false); }
   }
   function doThisLater() {
-    if (!destination) { setError("We couldnâ€™t confirm where your account should go. Try again."); return; }
+    if (!destination) { setError("We couldn’t confirm where your account should go. Try again."); return; }
     if (destination.kind === "storefront") { router.replace("/"); router.refresh(); return; }
     if (destination.kind === "operations") { router.replace("/operations"); router.refresh(); return; }
     if (destination.brands.length === 1) {
