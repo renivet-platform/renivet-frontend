@@ -109,6 +109,10 @@ describe("W2 API proxy allowlist", () => {
 });
 
 describe("admin review proxy allowlist", () => {
+  it("maps the authorised catalogue review read endpoint", () => {
+    assert.equal(resolveW2BackendPath(["admin", "reviews", "catalogue"], "GET"), "/api/v1/admin/reviews/catalogue");
+    assert.equal(resolveW2BackendPath(["admin", "reviews", "catalogue"], "POST"), null);
+  });
   it("maps only the review queues, details and decision routes", () => {
     for (const queue of ["taxonomy", "quality", "pricing", "claims", "publishing"]) {
       assert.equal(resolveW2BackendPath(["admin", "reviews", queue], "GET"), `/api/v1/admin/reviews/${queue}`);
