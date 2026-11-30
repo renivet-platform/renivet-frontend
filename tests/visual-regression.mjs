@@ -230,7 +230,7 @@ try {
       assert.equal(state.id, id, size + " " + route + ": wrong prototype screen ID");
       assert.equal(state.title, heading, size + " " + route + ": wrong prototype heading");
       assert.ok(state.width <= width, size + " " + route + ": horizontal overflow");
-      assert.ok(state.text.includes("not connected"), size + " " + route + ": missing pending-contract disclosure");
+      assert.ok(state.text.toLowerCase().includes("privacy notice"), size + " " + route + ": missing privacy notice guidance");
       if (id === "CU-21A") {
         const pending = await command("Runtime.evaluate", { expression:"[...document.querySelectorAll('input[type=checkbox]')].every(input => input.matches(':disabled') && !input.checked)",returnByValue:true });
         assert.equal(pending.result?.value,true,"marketing preferences cannot be submitted without an approved API");
