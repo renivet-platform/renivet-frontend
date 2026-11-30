@@ -142,3 +142,12 @@
 - Backend commit `662a666`; frontend commit pending. No schema migration, new endpoint, or authorization behavior was added. The OpenAPI extension is constrained by an explicit traceability allowlist and test.
 - Backend lint/typecheck, 267 tests (6 skipped), `api:check`, OpenAPI/Postman drift and W2 traceability PASS. Frontend 144 tests, lint, typecheck, production build and `git diff --check` PASS.
 - PostgreSQL/service integration and authenticated browser checks remain NOT EXECUTED pending the owner-provided isolated test environment.
+
+### REN2-117 catalogue review implementation - 2026-11-30
+
+- Created a disposable PostgreSQL database and Redis instance on loopback-only ports. Migrations and the guarded synthetic five-role seed completed without touching the existing local services or volumes. Password sign-in uses the real session endpoint and HTTPS same-origin CSRF validation.
+- Added the authorised catalogue review read endpoint with catalogue-wide totals, approved-brand filtering, search, status filtering, bounded pagination, deterministic sorting, category, SKU count, and permission-scoped authoritative available-to-sell values. Existing pending-revision review detail and maker-checker decision routes remain unchanged.
+- Replaced the quality queue surface with the V8 catalogue-review table controls. Columns, saved views, filters, sorting, selection, CSV export, responsive states, empty/error/retry states, and product review links use real backend records.
+- Authenticated Playwright checks passed at 1440px and 390px. The reviewer session recovered through the actual frontend proxy, the catalogue endpoint returned 200 with real seeded rows, and Columns/Saved views interactions were exercised. Evidence is in `C:/Renivet/_tmp/ren2-117-authenticated/catalogue-review-1440.png` and `catalogue-review-390.png`.
+- Frontend lint, typecheck, tests (145/145), build, backend build, disposable-seed test, `api:check`, Postman/OpenAPI drift and W2 traceability all PASS. `git diff --check` PASS.
+- The full W1/W2 programme is not activation-ready. REN2-108, REN2-44 and final acceptance/governance issues remain external dependencies. This slice is ready for review on the epic branch and does not merge or deploy.

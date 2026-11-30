@@ -3,6 +3,7 @@ import { resolveApiBaseUrl } from "@/lib/api-url";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const maxBodyBytes = 64 * 1024;
 const maxResponseBytes = 1024 * 1024;
+const catalogueQueryKeys = new Set(["search", "status", "brandId", "sort", "offset", "limit"]);
 const queryKeys = new Set(["cursor", "limit", "categoryId", "reviewState", "visibility", "variantId", "locationId"]);
 
 export function w2PortalEnabled(value = process.env.RENIVET_W2_PORTAL_ENABLED): boolean {
@@ -25,7 +26,10 @@ export function resolveW2BackendPath(segments: string[], method: string): string
   if (method === "GET" && segments.length === 2 && segments[0] === "admin" && segments[1] === "access-audit") {
     return "/api/v1/admin/access-audit";
   }
-    if (segments[0] === "admin" && segments[1] === "reviews" && ["taxonomy", "quality", "pricing", "claims", "publishing"].includes(segments[2] ?? "")) {
+    if (method === "GET" && segments.length === 3 && segments[0] === "admin" && segments[1] === "reviews" && segments[2] === "catalogue") {
+    return "/api/v1/admin/reviews/catalogue";
+  }
+  if (segments[0] === "admin" && segments[1] === "reviews" && ["taxonomy", "quality", "pricing", "claims", "publishing"].includes(segments[2] ?? "")) {
     if (method === "GET" && segments.length === 3) return `/api/v1/admin/reviews/${segments[2]}`;
     if (method === "GET" && segments.length === 4 && uuid.test(segments[3]!)) return `/api/v1/admin/reviews/${segments[2]}/${segments[3]}`;
     return null;
@@ -223,7 +227,8 @@ export async function proxyW2Request(request: Request, segments: string[]): Prom
   const targetUrl = resolveW2TargetUrl(process.env.RENIVET_API_BASE_URL, backendPath);
   const seenQuery = new Set<string>();
   for (const [key, value] of new URL(request.url).searchParams) {
-    if (!queryKeys.has(key) || seenQuery.has(key) || value.length > 2048) return jsonResponse({ code: "W2_REQUEST_INVALID", message: "The query is invalid." }, 400);
+    const allowedKeys = backendPath === "/api/v1/admin/reviews/catalogue" ? catalogueQueryKeys : queryKeys;
+    if (!allowedKeys.has(key) || seenQuery.has(key) || value.length > 2048) return jsonResponse({ code: "W2_REQUEST_INVALID", message: "The query is invalid." }, 400);
     seenQuery.add(key);
     if (key === "limit" && (!/^\d{1,3}$/.test(value) || Number(value) < 1 || Number(value) > 100)) return jsonResponse({ code: "W2_REQUEST_INVALID", message: "The query is invalid." }, 400);
     if (key === "categoryId" && !uuid.test(value)) return jsonResponse({ code: "W2_REQUEST_INVALID", message: "The query is invalid." }, 400);

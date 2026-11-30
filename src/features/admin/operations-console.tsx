@@ -6,6 +6,7 @@ import { AuthApiError, getCurrentSession } from "@/features/identity/auth-api";
 import { W2ApiError, w2Request } from "@/features/seller/w2-catalog";
 import type { components } from "@/generated/renivet-api";
 import styles from "./operations-console.module.css";
+import { CatalogueReview } from "./catalogue-review";
 import { reviewQueuePath, type AdminReviewQueue } from "./admin-route-utils";
 
 type QueueId = AdminReviewQueue;
@@ -33,7 +34,7 @@ function reviewFieldLabel(code: string): string {
   };
   return aliases[code] ?? code.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").replace(/^./, first => first.toUpperCase());
 }
-function errorMessage(error: unknown): string {
+function operationsErrorMessage(error: unknown): string {
   const status = error instanceof W2ApiError || error instanceof AuthApiError ? error.status : 0;
   if (status === 401) return "Your session has expired. Sign in again to continue.";
   if (status === 403) return "Your account does not have the global admin permission for this review queue.";
@@ -73,14 +74,14 @@ export function AdminOperationsConsole({ initialQueue = "quality", initialItemId
       const page = await w2Request<ReviewPage>(["admin", "reviews", queue], { query: { limit: "100" } });
       if (!Array.isArray(page.items)) throw new Error("The queue could not be loaded.");
       if (requestId === queueRequest.current) setItems(page.items);
-    } catch (error) { if (requestId === queueRequest.current) { setItems([]); setQueueError(errorMessage(error)); } }
+    } catch (error) { if (requestId === queueRequest.current) { setItems([]); setQueueError(operationsErrorMessage(error)); } }
     finally { if (requestId === queueRequest.current) setLoading(false); }
   }, []);
 
   useEffect(() => {
     let live = true;
     getCurrentSession().then((session) => { if (live) { setSessionReady(true); setSessionUserId(session.user.id); setSessionError(""); } })
-      .catch((error: unknown) => { if (live) setSessionError(errorMessage(error)); });
+      .catch((error: unknown) => { if (live) setSessionError(operationsErrorMessage(error)); });
     return () => { live = false; };
   }, []);
 
@@ -95,12 +96,12 @@ export function AdminOperationsConsole({ initialQueue = "quality", initialItemId
     setDetailLoading(true);
     w2Request<ReviewItem>(["admin", "reviews", active, initialItemId], { signal: controller.signal })
       .then((value) => { if (!controller.signal.aborted) setSelected(value); })
-      .catch((error: unknown) => { if (!controller.signal.aborted) setDetailError(errorMessage(error)); })
+      .catch((error: unknown) => { if (!controller.signal.aborted) setDetailError(operationsErrorMessage(error)); })
       .finally(() => { if (!controller.signal.aborted) setDetailLoading(false); });
     return () => controller.abort();
   }, [active, detailRetry, initialItemId, sessionReady]);
 
-  useEffect(() => { if (sessionReady && !initialItemId) void loadQueue(active); }, [active, initialItemId, loadQueue, sessionReady]);
+  useEffect(() => { if (sessionReady && !initialItemId && active !== "quality") void loadQueue(active); }, [active, initialItemId, loadQueue, sessionReady]);
 
   async function decide(decision: string) {
     if (!selected) return;
@@ -142,8 +143,12 @@ export function AdminOperationsConsole({ initialQueue = "quality", initialItemId
       await w2Request<Record<string, unknown>>(path, { method: "POST", body, csrfToken, idempotencyKey, ...(ifMatch ? { ifMatch } : {}) });
       setNotice("Decision recorded."); setSelected(null); setConfirmedRevision(false);
       setDetailRetry((attempt) => attempt + 1);
-    } catch (error) { setDetailError(errorMessage(error)); }
+    } catch (error) { setDetailError(operationsErrorMessage(error)); }
     finally { setBusy(false); }
+  }
+
+  if (active === "quality" && !initialItemId && sessionUserId) {
+    return <CatalogueReview key={sessionUserId} userId={sessionUserId} />;
   }
 
   const title = selected ? display(selected.title ?? selected.categoryLabel ?? selected.claimText ?? selected.styleCode) : "Select a review item";
