@@ -165,7 +165,7 @@ export function SignInForm({ nextPath, screenId = "CU-08" }: { nextPath?: string
   const mobileTab = <button className={customerEntry ? styles.prototypeSegmentButton : styles.secondaryButton} type="button" aria-pressed={method === "phone"} disabled={busy}
     onClick={() => { setMethod("phone"); clearChallenge(); }}>{customerEntry ? "Mobile" : "Phone number"}</button>;
   const emailTab = <button className={customerEntry ? styles.prototypeSegmentButton : styles.secondaryButton} type="button" aria-pressed={method === "email"} disabled={busy}
-    onClick={() => { setMethod("email"); setEmailPasswordMode(false); clearChallenge(); }}>{customerEntry ? "Email" : "Email and password"}</button>;
+    onClick={() => { setMethod("email"); setEmailPasswordMode(true); clearChallenge(); }}>{customerEntry ? "Email" : "Email and password"}</button>;
   const description = challengeId
     ? `Enter the six-digit code for ${challengeChannel === "email" ? email : phone}. It expires in five minutes.`
     : customerEntry
