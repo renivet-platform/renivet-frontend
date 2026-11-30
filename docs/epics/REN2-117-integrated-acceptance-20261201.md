@@ -20,9 +20,12 @@ review record, not a release or gate-activation decision.
   provider/session procedure is not configured in this worktree.
 - Pixel acceptance for all 40 V8 screens and all negative/recovery states is not
   claimed; prior evidence explicitly records session-gated captures.
-- REN2-122, REN2-126 and REN2-127 remain blocked by their documented backend
-  policy/import prerequisites. REN2-128 cannot be marked complete until those
-  prerequisites and REN2-102/103/104/107 evidence are available.
+- REN2-108, REN2-44 and REN2-102/103/104/107 are marked Done in Linear and their
+  merged code is present on `origin/main`; their owner acceptance artifacts were
+  not recreated in this run.
+- REN2-122, REN2-126 and REN2-127 still lack complete child acceptance evidence.
+  REN2-128 cannot be marked complete until those live journeys and recovery
+  checks are actually executed.
 
 No runtime route, authorization check, feature gate or shared database was
 changed by this record.
