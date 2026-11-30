@@ -1,13 +1,14 @@
-﻿# REN2-177 cross-repository contract check
+﻿# REN2-177 manual cross-repository contract comparison
 
-The frontend workflow compares its checked-in OpenAPI snapshot to `openapi/renivet.openapi.json` from the latest `main` of the private backend repository. It runs on frontend pull requests, main pushes, a daily schedule and manual dispatch; scheduled runs detect backend changes that occur without a frontend commit. The log records the backend commit checked. The comparison parses both JSON documents and rejects any semantic difference; object-key order and whitespace are ignored. The test suite deliberately changes an operation ID and checks that the comparison fails, and also checks that a missing source fails closed.
+The owner deferred automated cross-repository comparison and credential setup to W6, tracked in [REN2-184](https://linear.app/renivet/issue/REN2-184/w6-automate-cross-repository-openapi-drift-detection). No new GitHub Action or credential is required by this change.
 
-## Least-privilege setup
+When reviewing relevant API changes, fetch the backend repository through normal authorized access and compare its `openapi/renivet.openapi.json` from updated `origin/main` with this repository's `openapi/renivet-backend.openapi.json`:
 
-The standard `GITHUB_TOKEN` cannot read another private repository. The frontend repository needs an Actions secret named `RENIVET_BACKEND_CONTRACT_READ_TOKEN`: use a fine-grained GitHub token limited to **only** `renivet-platform/renivet-backend`, with **Contents: Read-only** and no write permissions. Set an expiry and rotate it through repository settings. Store only the token as the secret; never commit it, put it in a URL or print it. Do not use a personal broad-scope token. Both checkout steps disable persisted credentials, and backend source is read as data, not executed. The workflow has `contents: read` only and does not use `pull_request_target`.
+```sh
+node scripts/check-backend-contract.mjs <backend-main-openapi.json> openapi/renivet-backend.openapi.json
+node --test tests/ren2-177-cross-repo-contract.test.mjs
+```
 
-The cross-repository job fails when the secret is missing, expired, lacks access or is withheld for an untrusted fork. It must not be treated as passed or skipped in those cases. For cross-repository fork contributions, use an owner-controlled branch with the same reviewed changes and run the check there; never expose secrets to fork code.
+The first command returns a failure for differences or inaccessible inputs. The second checks matching files, a deliberate changed operation, and a missing backend file. Confirm the backend file came from the intended current commit; this tool does not fetch the private repository itself or check future changes automatically. Update the snapshot and regenerate with `npm run api:types` after reviewing a legitimate contract change.
 
-## Refresh and scope
-
-If a legitimate backend contract changes, update the frontend snapshot and regenerate types using `npm run api:types`; review the API compatibility changes and rerun this check against backend `main`. The comparison does not assert that backend `main` implements candidate-only W3 routes, prove runtime authorization, or replace W3 endpoint acceptance tests. Those tests remain with their owning implementation tasks and REN2-173; W3-G08 remains open.
+Existing generated-artifact checks and security controls remain unchanged. This comparison does not establish W3 runtime behavior. W3 endpoint Postman acceptance belongs alongside endpoint implementations and integrated verification under REN2-173; W3-G08 remains open.
