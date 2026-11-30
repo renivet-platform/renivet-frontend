@@ -6,7 +6,7 @@ import { AuthApiError, getCurrentSession } from "@/features/identity/auth-api";
 import { W2ApiError, w2Request } from "@/features/seller/w2-catalog";
 import styles from "./operations-home.module.css";
 
-type QueueId = "quality" | "claims" | "pricing" | "publishing" | "taxonomy" | "applications" | "campaigns";
+type QueueId = "quality" | "claims" | "pricing" | "publishing" | "taxonomy" | "applications" | "campaigns" | "policies";
 type QueueCard = { id: QueueId; title: string; description: string; href: string; state: "loading" | "ready" | "error"; returned?: number; error?: string };
 const baseCards: Array<Omit<QueueCard, "state" | "returned" | "error">> = [
   { id: "applications", title: "Brand applications", description: "Persisted application reviews.", href: "/brand-approvals" },
@@ -16,6 +16,7 @@ const baseCards: Array<Omit<QueueCard, "state" | "returned" | "error">> = [
   { id: "publishing", title: "Publishing", description: "Approved revisions ready for publish or restriction.", href: "/operations/publishing" },
   { id: "taxonomy", title: "Taxonomy", description: "Schema versions awaiting independent review.", href: "/operations/taxonomy" },
   { id: "campaigns", title: "Campaigns", description: "Public homepage stories and scheduling.", href: "/operations/campaigns" },
+  { id: "policies", title: "Policies", description: "Versioned public policy drafts and approvals.", href: "/operations/policies" },
 ];
 
 function safeError(error: unknown) {
@@ -46,6 +47,8 @@ export function OperationsHome() {
     }
     const results = await Promise.allSettled(baseCards.map((card) => card.id === "campaigns"
       ? w2Request<{ campaigns: unknown[] }>(["admin", "campaigns"])
+      : card.id === "policies"
+      ? w2Request<{ policies: unknown[] }>(["admin", "policies"])
       : card.id === "applications"
       ? w2Request<{ items: unknown[] }>(["admin", "brand-application-reviews"])
       : w2Request<{ items?: unknown[] }>(["admin", "reviews", card.id], { query: { limit: "100" } })));
@@ -55,8 +58,8 @@ export function OperationsHome() {
       if (result.status === "rejected") {
         return { ...card, state: "error", error: safeError(result.reason) };
       }
-      const payload = result.value as { campaigns?: unknown[]; items?: unknown[] };
-      const records = card.id === "campaigns" ? payload.campaigns : payload.items;
+      const payload = result.value as { campaigns?: unknown[]; policies?: unknown[]; items?: unknown[] };
+      const records = card.id === "campaigns" ? payload.campaigns : card.id === "policies" ? payload.policies : payload.items;
       if (!Array.isArray(records)) {
         return { ...card, state: "error", error: "The queue could not be loaded." };
       }

@@ -1,6 +1,10 @@
+"use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import styles from "./shop-context-screens.module.css";
+import { w2Request } from "@/features/seller/w2-catalog";
+import { recordGuestView } from "./recent-history";
 
 function ShopHeader() {
   return <header className={styles.header}>
@@ -55,6 +59,7 @@ export function BrandProfileScreen({ slug }: { slug: string }) {
 }
 
 export function ProductDetailScreen({ productId }: { productId: string }) {
+  useEffect(() => { recordGuestView(productId); }, [productId]);
   return <ShopLayout><main className={styles.content} data-screen-id="CU-03" data-product-id={productId}>
     <p className={styles.breadcrumb}><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/shop/brands">Brands</Link><span aria-hidden="true">/</span>Product</p>
     <div className={styles.productGrid}><div className={styles.productGallery} aria-label="Product gallery unavailable"><div className={styles.productImage}><span>RENIVET</span></div><div className={styles.galleryThumbs}><span/><span/></div></div>
@@ -83,8 +88,10 @@ export function SavedItemsScreen() {
 export function PolicyContentScreen({ policy }: { policy: string }) {
   const labels: Record<string, string> = { privacy: "Privacy notice", terms: "Terms of use", returns: "Returns policy", shipping: "Shipping policy" };
   const title = labels[policy] ?? "Policy information";
+  const [content,setContent]=useState<{title:string;body:string;version:number;validFrom:string}|null>(null); const [loading,setLoading]=useState(true);
+  useEffect(()=>{let live=true;w2Request<{policies:Array<{policyKey:string;title:string;body:string;version:number;validFrom:string}>}>(["storefront","policies"]).then(value=>{if(live)setContent(value.policies.find(item=>item.policyKey===policy)??null);}).catch(()=>{if(live)setContent(null);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[policy]);
   return <ShopLayout><main className={styles.content} data-screen-id="CU-22">
     <p className={styles.kicker}>Renivet policies</p><h1>{title || "Policy information"}</h1>
-    <section className={styles.policyCard}><div className={styles.policyPending} role="status"><strong>Placeholder content</strong><p>This is a design preview, not an accepted legal agreement. Final wording requires review by Renivet’s legal and privacy owners.</p></div><p>Approved {title.toLowerCase()} content has not been provided to this frontend. We will publish the effective date, current version and full wording once approved. Do not infer rights or obligations from this placeholder.</p><Link href="/">Go back</Link></section>
+    <section className={styles.policyCard}>{loading?<p role="status">Loading the approved policy…</p>:content?<><p className={styles.policyPending}>Version {content.version} · effective {new Date(content.validFrom).toLocaleDateString()}</p><div className={styles.policyBody}>{content.body}</div></>:<div className={styles.policyPending} role="status"><strong>Policy unavailable</strong><p>No approved effective version is available. This page does not invent legal wording.</p></div>}<Link href="/">Go back</Link></section>
   </main></ShopLayout>;
 }
