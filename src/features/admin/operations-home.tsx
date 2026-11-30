@@ -6,7 +6,7 @@ import { AuthApiError, getCurrentSession } from "@/features/identity/auth-api";
 import { W2ApiError, w2Request } from "@/features/seller/w2-catalog";
 import styles from "./operations-home.module.css";
 
-type QueueId = "quality" | "claims" | "pricing" | "publishing" | "taxonomy" | "applications";
+type QueueId = "quality" | "claims" | "pricing" | "publishing" | "taxonomy" | "applications" | "campaigns";
 type QueueCard = { id: QueueId; title: string; description: string; href: string; state: "loading" | "ready" | "error"; returned?: number; error?: string };
 const baseCards: Array<Omit<QueueCard, "state" | "returned" | "error">> = [
   { id: "applications", title: "Brand applications", description: "Persisted application reviews.", href: "/brand-approvals" },
@@ -15,6 +15,7 @@ const baseCards: Array<Omit<QueueCard, "state" | "returned" | "error">> = [
   { id: "pricing", title: "Pricing", description: "Price proposals awaiting approval.", href: "/operations/pricing" },
   { id: "publishing", title: "Publishing", description: "Approved revisions ready for publish or restriction.", href: "/operations/publishing" },
   { id: "taxonomy", title: "Taxonomy", description: "Schema versions awaiting independent review.", href: "/operations/taxonomy" },
+  { id: "campaigns", title: "Campaigns", description: "Public homepage stories and scheduling.", href: "/operations/campaigns" },
 ];
 
 function safeError(error: unknown) {
@@ -43,7 +44,9 @@ export function OperationsHome() {
       }
       return;
     }
-    const results = await Promise.allSettled(baseCards.map((card) => card.id === "applications"
+    const results = await Promise.allSettled(baseCards.map((card) => card.id === "campaigns"
+      ? w2Request<{ campaigns: unknown[] }>(["admin", "campaigns"])
+      : card.id === "applications"
       ? w2Request<{ items: unknown[] }>(["admin", "brand-application-reviews"])
       : w2Request<{ items?: unknown[] }>(["admin", "reviews", card.id], { query: { limit: "100" } })));
     if (currentRequest !== requestId.current) return;
@@ -52,10 +55,12 @@ export function OperationsHome() {
       if (result.status === "rejected") {
         return { ...card, state: "error", error: safeError(result.reason) };
       }
-      if (!Array.isArray(result.value?.items)) {
+      const payload = result.value as { campaigns?: unknown[]; items?: unknown[] };
+      const records = card.id === "campaigns" ? payload.campaigns : payload.items;
+      if (!Array.isArray(records)) {
         return { ...card, state: "error", error: "The queue could not be loaded." };
       }
-      return { ...card, state: "ready", returned: result.value.items.length };
+      return { ...card, state: "ready", returned: records.length };
     }));
   }, []);
 

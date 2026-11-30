@@ -5,19 +5,24 @@ import { useRouter } from "next/navigation";
 import { getCurrentSession, logoutCurrentSession, type CurrentSession } from "@/features/identity/auth-api";
 import Link from "next/link";
 import styles from "./storefront-home.module.css";
+import { w2Request } from "@/features/seller/w2-catalog";
 
 const craftNotes = ["Ajrakh", "Dabu", "Handloom", "Shibori", "Block print"];
+type Campaign = { id: string; title: string; description: string; imageUrl: string };
 
 export function StorefrontHome() {
   const router=useRouter();
   const [session,setSession]=useState<CurrentSession|null>(null);
   const [signOutBusy,setSignOutBusy]=useState(false);
   const [accountError,setAccountError]=useState("");
+  const [campaigns,setCampaigns]=useState<Campaign[]>([]);
+  const [campaignError,setCampaignError]=useState("");
   useEffect(()=>{
     let live=true;
     getCurrentSession().then(value=>{if(live)setSession(value);}).catch(()=>{if(live)setSession(null);});
     return ()=>{live=false;};
   },[]);
+  useEffect(()=>{ let live=true; w2Request<{campaigns:Campaign[]}>(["storefront","home"]).then(value=>{if(live)setCampaigns(value.campaigns??[]);}).catch(()=>{if(live)setCampaignError("Campaign stories are temporarily unavailable.");}); return ()=>{live=false;}; },[]);
   async function signOut(){
     if(!session||signOutBusy)return;
     setSignOutBusy(true);setAccountError("");
@@ -39,6 +44,8 @@ export function StorefrontHome() {
     </header>
     {accountError&&<p role="alert" style={{margin:"10px auto",maxWidth:"1176px",color:"#9d3028"}}>{accountError}</p>}
     <main>
+      {campaignError && <p role="status" style={{margin:"18px auto",maxWidth:"1176px",color:"#587089"}}>{campaignError}</p>}
+      {campaigns.length > 0 && <section className={styles.arrivals} aria-labelledby="campaigns-title"><div className={styles.sectionHeading}><div><p className={styles.kicker}>FROM THE EDITOR</p><h2 id="campaigns-title">Stories worth bringing home</h2></div><span className={styles.contextBadge}>PUBLIC CAMPAIGNS</span></div><div className={styles.productGridContext}>{campaigns.map(campaign=><article className={styles.productTile} key={campaign.id}><img className={styles.productTileImage} src={campaign.imageUrl} alt="" /><strong>{campaign.title}</strong><small>{campaign.description}</small></article>)}</div></section>}
       <section className={styles.hero} aria-labelledby="storefront-title">
         <div className={styles.heroCopy}><p className={styles.kicker}>NEW THIS WEEK</p><h1 id="storefront-title">Made by hand, with the proof to show for it.</h1><p>Clothes from independent Indian brands. Every brand is reviewed before it sells here, and every claim tells you how it was checked.</p><div className={styles.actions}><Link className={styles.primary} href="/shop/brands">Meet the brands</Link><Link className={styles.secondary} href="/shop/saved">Your saved pieces</Link></div></div>
         <div className={styles.heroArt} aria-label="Renivet textile pattern illustration"><span>RENIVET · INDEPENDENT BRANDS</span></div>
