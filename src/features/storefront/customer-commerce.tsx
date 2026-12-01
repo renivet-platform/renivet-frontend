@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { getCurrentSession } from "@/features/identity/auth-api";
 import { w2Request } from "@/features/seller/w2-catalog";
 import styles from "./storefront-home.module.css";
@@ -30,4 +31,10 @@ export function BuyNow({variantId}:{variantId:string}){
   const [busy,setBusy]=useState(false),[error,setError]=useState("");
   async function start(){setBusy(true);setError("");try{const session=await getCurrentSession();const result=await w2Request<{intentId:string}>(["checkout","buy-now"],{method:"POST",body:{variantId,quantity:1},csrfToken:session.csrfToken,idempotencyKey:key("buy-now")});const quote=await w2Request<{quoteId:string}>(["checkout","quotes"],{method:"POST",body:{source:"BUY_NOW",buyNowIntentId:result.intentId},csrfToken:session.csrfToken,idempotencyKey:key("quote")});window.location.assign("/checkout?quote="+encodeURIComponent(quote.quoteId))}catch{setError("Sign in to continue, or try again when this SKU is available.")}finally{setBusy(false)}}
   return <div><button onClick={()=>void start()} disabled={busy}>{busy?"Preparing…":"Buy now"}</button>{error?<p role="alert">{error}</p>:null}</div>
+}
+
+export function CheckoutSummary(){
+  const params=useSearchParams();
+  const quote=params.get("quote");
+  return <main className={styles.arrivals} data-screen-id="CU-13"><Link href="/">← Continue shopping</Link><h1>Checkout</h1><p>Your selected item is isolated from the rest of your bag.</p>{quote?<section className={styles.trust}><h2>Quote ready</h2><p>Quote reference: {quote}</p><p>Delivery serviceability and commercial checkout are unavailable until the approved quote service is connected.</p></section>:<p role="alert">No checkout quote was provided.</p>}</main>;
 }
