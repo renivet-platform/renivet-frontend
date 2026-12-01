@@ -20,6 +20,7 @@ const adminLinks: Array<[string, string, WorkspaceGroup]> = [
   ["Taxonomy", "/taxonomy", "platform"],
   ["Staff & access", "/operations/staff", "platform"],
   ["Audit log", "/operations/audit", "platform"],
+  ["Orders", "/operations/orders", "operations"],
 ];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
