@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { w2Request } from "@/features/seller/w2-catalog";
 import styles from "./storefront-home.module.css";
-import { BuyNow } from "./customer-commerce";
+import { AddToBag, BuyNow } from "./customer-commerce";
 type Variant = {
   id: string;
   sku: string;
@@ -149,7 +149,7 @@ export function StorefrontProductPage({ productId }: { productId: string }) {
             <p>
               Availability follows the published SKU and inventory authority.
             </p>
-            {selected?.id ? <BuyNow variantId={selected.id} /> : null}
+            {selected?.id ? <><AddToBag variantId={selected.id} /><BuyNow variantId={selected.id} /></> : null}
           </div>
         </article>
         <article>
