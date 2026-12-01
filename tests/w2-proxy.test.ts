@@ -137,6 +137,11 @@ describe("W2 API proxy allowlist", () => {
     assert.equal(resolveW2BackendPath(["me", "cart", "lines"], "POST"), "/api/v1/me/cart/lines");
     assert.equal(resolveW2BackendPath(["checkout", "buy-now"], "POST"), "/api/v1/checkout/buy-now");
     assert.equal(resolveW2BackendPath(["checkout", "quotes"], "POST"), "/api/v1/checkout/quotes");
+    assert.equal(resolveW2BackendPath(["checkout", "quotes", "v2"], "POST"), "/api/v1/checkout/quotes/v2");
+    assert.equal(resolveW2BackendPath(["checkout", "cod"], "POST"), "/api/v1/checkout/cod");
+    assert.equal(resolveW2BackendPath(["admin", "commercial-rules"], "GET"), "/api/v1/admin/commercial-rules");
+    assert.equal(resolveW2BackendPath(["admin", "commercial-rules"], "POST"), "/api/v1/admin/commercial-rules");
+    assert.equal(resolveW2BackendPath(["admin", "commercial-rules", productId, "approve"], "POST"), `/api/v1/admin/commercial-rules/${productId}/approve`);
     assert.equal(resolveW2BackendPath(["me", "addresses", "not-a-uuid"], "PATCH"), null);
   });
 });

@@ -36,6 +36,7 @@
     "typescript-eslint": "^8.72.1"
   },
   "overrides": {
-    "picomatch": "$picomatch"
+    "picomatch": "$picomatch",
+    "cross-spawn": "8.0.0"
   }
 }
