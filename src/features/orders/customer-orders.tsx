@@ -1,0 +1,10 @@
+"use client";
+import { useEffect, useState } from "react";
+import styles from "./customer-orders.module.css";
+
+type Order={id:string;amountMinor:string|number;currency:string;method:string;state:string;createdAt:string};
+export function CustomerOrders(){
+ const [items,setItems]=useState<Order[]>([]); const [selected,setSelected]=useState<any>(null); const [state,setState]=useState<"loading"|"ready"|"error">("loading");
+ useEffect(()=>{fetch("/api/w2/me/orders",{credentials:"include"}).then(r=>r.ok?r.json():Promise.reject()).then(v=>{setItems(v.items??[]);setState("ready")}).catch(()=>setState("error"))},[]);
+ return <main className={styles.page}><div className={styles.eyebrow}>ACCOUNT / ORDERS</div><h1>Your orders</h1><p className={styles.lede}>A clear, private view of your confirmed orders and payment recovery status.</p>{state==="loading"&&<div className={styles.card}>Loading orders…</div>}{state==="error"&&<div className={styles.card}>We couldn’t load your orders. <button onClick={()=>location.reload()}>Try again</button></div>}{state==="ready"&&items.length===0&&<div className={styles.card}>No orders yet. Your confirmed purchases will appear here.</div>}{items.map(o=><button className={styles.order} key={o.id} onClick={()=>fetch(`/api/w2/me/orders/${o.id}`,{credentials:"include"}).then(r=>r.json()).then(setSelected)}><span><strong>Order {o.id.slice(0,8).toUpperCase()}</strong><small>{new Date(o.createdAt).toLocaleDateString()} · {o.method}</small></span><span className={styles.status}>{o.state}</span><b>₹{Number(o.amountMinor).toLocaleString("en-IN")}</b></button>)}{selected&&<section className={styles.detail}><button onClick={()=>setSelected(null)}>Close</button><h2>Order {selected.id.slice(0,8).toUpperCase()}</h2><p>Total ₹{Number(selected.amountMinor).toLocaleString("en-IN")} · {selected.currency} · {selected.method}</p><p>Status: {selected.state}</p>{(selected.payments??[]).map((p:any)=><p key={p.provider}>Payment: {p.state}</p>)}{(selected.refunds??[]).map((r:any)=><p key={r.reason}>Refund: {r.state} · {r.reason}</p>)}</section>}</main>;
+}

@@ -33,6 +33,12 @@ export function resolveW2BackendPath(segments: string[], method: string): string
     if (segments.length === 3 && uuid.test(segments[2]!) && method === "DELETE") return "/api/v1/me/addresses/" + segments[2];
     return null;
   }
+  if (segments[0] === "me" && segments[1] === "orders") {
+    if (segments.length === 2 && method === "GET") return "/api/v1/me/orders";
+    if (segments.length === 3 && uuid.test(segments[2]!) && method === "GET") return `/api/v1/me/orders/${segments[2]}`;
+    if (segments.length === 4 && uuid.test(segments[2]!) && segments[3] === "cancel" && method === "POST") return `/api/v1/me/orders/${segments[2]}/cancel`;
+    return null;
+  }
   if (segments[0] === "me" && segments[1] === "cart") {
     if (segments.length === 2 && method === "GET") return "/api/v1/me/cart";
     if (segments.length === 3 && segments[2] === "lines" && method === "POST") return "/api/v1/me/cart/lines";
@@ -45,6 +51,13 @@ export function resolveW2BackendPath(segments: string[], method: string): string
   if (segments[0] === "checkout" && segments[1] === "quotes" && segments[2] === "v2" && segments.length === 3 && method === "POST") return "/api/v1/checkout/quotes/v2";
   if (segments[0] === "checkout" && segments[1] === "cod" && segments.length === 2 && method === "POST") return "/api/v1/checkout/cod";
   if (segments[0] === "admin" && segments[1] === "commercial-rules" && segments.length === 2 && (method === "GET" || method === "POST")) return "/api/v1/admin/commercial-rules";
+  if (segments[0] === "admin" && segments[1] === "orders") {
+    if (segments.length === 2 && method === "GET") return "/api/v1/admin/orders";
+    if (segments.length === 3 && uuid.test(segments[2]!) && method === "GET") return `/api/v1/admin/orders/${segments[2]}`;
+    return null;
+  }
+  if (segments[0] === "admin" && segments[1] === "payment-exceptions" && segments.length === 2 && method === "GET") return "/api/v1/admin/payment-exceptions";
+  if (segments[0] === "admin" && segments[1] === "journals" && segments.length === 2 && method === "GET") return "/api/v1/admin/journals";
   if (segments[0] === "admin" && segments[1] === "commercial-rules" && uuid.test(segments[2] ?? "") && segments[3] === "approve" && method === "POST") return "/api/v1/admin/commercial-rules/" + segments[2] + "/approve";
   if (segments[0] === "storefront" && segments[1] === "campaigns" && segments.length === 4 && uuid.test(segments[2]!) && segments[3] === "image" && method === "GET") return `/api/v1/storefront/campaigns/${segments[2]}/image`;
   if (segments[0] === "admin" && segments[1] === "campaigns") {
@@ -130,6 +143,7 @@ export function resolveW2BackendPath(segments: string[], method: string): string
   }
   const [root, brandId, resource, resourceId, subresource] = segments;
   if (root !== "brands" || !brandId || !uuid.test(brandId)) return null;
+  if (resource === "orders" && segments.length === 3 && method === "GET") return `/api/v1/brands/${brandId}/orders`;
   if (resource === "access" && segments.length === 3 && method === "GET") return `/api/v1/brands/${brandId}/access`;
   if (resource === "access" && resourceId === "team" && segments.length === 4 && method === "GET") return `/api/v1/brands/${brandId}/access/team`;
   if (resource === "access" && resourceId === "team-v2" && segments.length === 4 && method === "GET") return `/api/v1/brands/${brandId}/access/team-v2`;
