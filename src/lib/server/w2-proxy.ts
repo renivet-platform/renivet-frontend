@@ -36,7 +36,7 @@ export function resolveW2BackendPath(segments: string[], method: string): string
   if (segments[0] === "me" && segments[1] === "orders") {
     if (segments.length === 2 && method === "GET") return "/api/v1/me/orders";
     if (segments.length === 3 && uuid.test(segments[2]!) && method === "GET") return `/api/v1/me/orders/${segments[2]}`;
-    if (segments.length === 4 && uuid.test(segments[2]!) && segments[3] === "cancel" && method === "POST") return `/api/v1/me/orders/${segments[2]}/cancel`;
+    if (segments.length === 4 && uuid.test(segments[2]!) && segments[3] === "cancellation-requests" && method === "POST") return `/api/v1/me/orders/${segments[2]}/cancellation-requests`;
     return null;
   }
   if (segments[0] === "me" && segments[1] === "cart") {
