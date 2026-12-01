@@ -1,6 +1,7 @@
 # Development/staging image. Base-image multi-platform digest verified in GitHub CI; production approval remains separate.
 FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS build
 WORKDIR /app
+RUN apk upgrade --no-cache
 COPY package.json package-lock.json ./
 COPY vendor/picomatch ./vendor/picomatch
 RUN npm ci --no-audit --no-fund
@@ -10,6 +11,7 @@ RUN npm run build
 FROM node:26-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
 ENV NODE_ENV=production
 WORKDIR /app
+RUN apk upgrade --no-cache
 COPY package.json package-lock.json ./
 COPY vendor/picomatch ./vendor/picomatch
 RUN npm ci --omit=dev --no-audit --no-fund \
