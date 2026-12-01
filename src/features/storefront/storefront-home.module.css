@@ -26,3 +26,4 @@
 .productTile small { margin:0 12px; color:#79817c; font-size:12px; line-height:1.45; }
 @media(max-width:900px){.productGridContext{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:650px){.productGridContext{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}.productTile strong{font-size:12px;}}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0 18px}.filters label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.filters input,.filters select{min-height:38px;border:1px solid var(--control);border-radius:8px;padding:0 10px;background:var(--surface);font:inherit}.filterCheck{display:flex!important;align-items:center;gap:6px;min-height:38px}.filters button{min-height:38px;padding:0 14px;border:1px solid var(--control);border-radius:8px;background:var(--surface);font:inherit;cursor:pointer}.inlineAlert{margin:10px auto;max-width:1176px;color:#9d3028}

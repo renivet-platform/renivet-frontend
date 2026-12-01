@@ -109,6 +109,9 @@ describe("W2 API proxy allowlist", () => {
 
   it("maps public home and permission-backed campaign routes without opening arbitrary paths", () => {
     assert.equal(resolveW2BackendPath(["storefront", "home"], "GET"), "/api/v1/storefront/home");
+    assert.equal(resolveW2BackendPath(["storefront", "categories"], "GET"), "/api/v1/storefront/categories");
+    assert.equal(resolveW2BackendPath(["storefront", "products"], "GET"), "/api/v1/storefront/products");
+    assert.equal(resolveW2BackendPath(["storefront", "products", productId], "GET"), `/api/v1/storefront/products/${productId}`);
     assert.equal(resolveW2BackendPath(["storefront", "campaigns", productId, "image"], "GET"), `/api/v1/storefront/campaigns/${productId}/image`);
     assert.equal(resolveW2BackendPath(["admin", "campaigns"], "GET"), "/api/v1/admin/campaigns");
     assert.equal(resolveW2BackendPath(["admin", "campaigns"], "POST"), "/api/v1/admin/campaigns");
