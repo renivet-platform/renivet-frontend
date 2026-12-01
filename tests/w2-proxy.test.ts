@@ -129,6 +129,16 @@ describe("W2 API proxy allowlist", () => {
     assert.equal(resolveW2BackendPath(["admin", "policies", productId, "preview"], "GET"), `/api/v1/admin/policies/${productId}/preview`);
     assert.equal(resolveW2BackendPath(["admin", "policies", "not-a-uuid", "publish"], "POST"), null);
   });
+
+  it("maps customer address, cart and isolated Buy Now routes without widening the allowlist", () => {
+    assert.equal(resolveW2BackendPath(["me", "addresses"], "GET"), "/api/v1/me/addresses");
+    assert.equal(resolveW2BackendPath(["me", "addresses"], "POST"), "/api/v1/me/addresses");
+    assert.equal(resolveW2BackendPath(["me", "cart"], "GET"), "/api/v1/me/cart");
+    assert.equal(resolveW2BackendPath(["me", "cart", "lines"], "POST"), "/api/v1/me/cart/lines");
+    assert.equal(resolveW2BackendPath(["checkout", "buy-now"], "POST"), "/api/v1/checkout/buy-now");
+    assert.equal(resolveW2BackendPath(["checkout", "quotes"], "POST"), "/api/v1/checkout/quotes");
+    assert.equal(resolveW2BackendPath(["me", "addresses", "not-a-uuid"], "PATCH"), null);
+  });
 });
 
 describe("admin review proxy allowlist", () => {

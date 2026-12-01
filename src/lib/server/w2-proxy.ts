@@ -25,6 +25,23 @@ export function resolveW2BackendPath(segments: string[], method: string): string
   if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "personalization" && method === "DELETE") return "/api/v1/storefront/personalization";
   if (segments[0] === "storefront" && segments.length === 3 && segments[1] === "recent" && ["views", "searches"].includes(segments[2]!) && method === "POST") return `/api/v1/storefront/recent/${segments[2]}`;
   if (segments[0] === "storefront" && segments.length === 2 && segments[1] === "recent" && method === "DELETE") return "/api/v1/storefront/recent";
+  if (segments[0] === "me" && segments[1] === "addresses") {
+    if (segments.length === 2 && method === "GET") return "/api/v1/me/addresses";
+    if (segments.length === 2 && method === "POST") return "/api/v1/me/addresses";
+    if (segments.length === 3 && uuid.test(segments[2]!) && method === "PATCH") return "/api/v1/me/addresses/" + segments[2];
+    if (segments.length === 4 && uuid.test(segments[2]!) && segments[3] === "default" && method === "POST") return "/api/v1/me/addresses/" + segments[2] + "/default";
+    if (segments.length === 3 && uuid.test(segments[2]!) && method === "DELETE") return "/api/v1/me/addresses/" + segments[2];
+    return null;
+  }
+  if (segments[0] === "me" && segments[1] === "cart") {
+    if (segments.length === 2 && method === "GET") return "/api/v1/me/cart";
+    if (segments.length === 3 && segments[2] === "lines" && method === "POST") return "/api/v1/me/cart/lines";
+    if (segments.length === 4 && segments[2] === "lines" && uuid.test(segments[3]!) && method === "PATCH") return "/api/v1/me/cart/lines/" + segments[3];
+    if (segments.length === 4 && segments[2] === "lines" && uuid.test(segments[3]!) && method === "DELETE") return "/api/v1/me/cart/lines/" + segments[3];
+    return null;
+  }
+  if (segments[0] === "checkout" && segments[1] === "buy-now" && segments.length === 2 && method === "POST") return "/api/v1/checkout/buy-now";
+  if (segments[0] === "checkout" && segments[1] === "quotes" && segments.length === 2 && method === "POST") return "/api/v1/checkout/quotes";
   if (segments[0] === "storefront" && segments[1] === "campaigns" && segments.length === 4 && uuid.test(segments[2]!) && segments[3] === "image" && method === "GET") return `/api/v1/storefront/campaigns/${segments[2]}/image`;
   if (segments[0] === "admin" && segments[1] === "campaigns") {
     if (segments.length === 2 && method === "GET") return "/api/v1/admin/campaigns";
