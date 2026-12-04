@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { CheckoutSummary } from "@/features/storefront/customer-commerce";
+import { CheckoutExperience } from "@/features/checkout/checkout-experience";
 
 export default function CheckoutPage() {
   return (
     <Suspense fallback={<main><p>Loading checkout…</p></main>}>
-      <CheckoutSummary />
+      <CheckoutExperience />
     </Suspense>
   );
 }
