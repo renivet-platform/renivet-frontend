@@ -20,7 +20,7 @@ export function AdminModuleEmptyScreen({ kind }: { kind: AdminModuleKind }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  const endpoint = kind === "exceptions" ? ["admin", "stock-exceptions"] : kind === "privacy" ? ["admin", "privacy-requests"] : kind === "audit" ? ["admin", "audit"] : kind === "staff" ? ["admin", "staff"] : ["admin", "bank-verification"];
+  const endpoint = useMemo(() => kind === "exceptions" ? ["admin", "stock-exceptions"] : kind === "privacy" ? ["admin", "privacy-requests"] : kind === "audit" ? ["admin", "audit"] : kind === "staff" ? ["admin", "staff"] : ["admin", "bank-verification"], [kind]);
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try { const result = await w2Request<{ items?: Array<Record<string, unknown>> }>(endpoint, { query: { limit: "50" } }); setRows(Array.isArray(result.items) ? result.items : []); }
