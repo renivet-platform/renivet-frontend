@@ -10,7 +10,15 @@ type Address={id:string;addressData:Record<string,string>;pin:string;isDefault:b
 type CartLine={id:string;variantId:string;quantity:number;rowVersion:number;title?:string;sku?:string;unitMinor?:number;brandId?:string};
 type Cart={id:string;rowVersion:number;lines:CartLine[]};
 type CheckoutQuote={quoteId:string;paymentMethod:"COD"|"PREPAID";currency:string;expiresAt:string;subtotalMinor?:number;discountMinor?:number;taxMinor?:number;shippingMinor?:number;totalMinor?:number;lines:Array<{variantId:string;quantity:number;unitMinor?:number;totalMinor?:number}>;paymentEligibility?:{COD?:boolean;PREPAID?:boolean};syntheticServiceability?:boolean};
-const key=(scope:string)=>scope+"-"+crypto.randomUUID();
+const key=(scope:string)=>{
+  if(typeof window==='undefined') return scope+"-"+crypto.randomUUID();
+  const storageKey=`renivet:commerce:idempotency:${scope}`;
+  const existing=window.sessionStorage.getItem(storageKey);
+  if(existing) return existing;
+  const created=scope+"-"+crypto.randomUUID();
+  window.sessionStorage.setItem(storageKey,created);
+  return created;
+};
 const addressFields=["name","line1","line2","city","state","pin","phone"] as const;
 const money=(minor?:number)=>minor===undefined?"—":`₹${(minor/100).toLocaleString("en-IN",{minimumFractionDigits:2})}`;
 function addressForm(item?:Address){const d=item?.addressData??{};return {name:d.name??"",line1:d.line1??"",line2:d.line2??"",city:d.city??"",state:d.state??"",pin:item?.pin??"",phone:d.phone??""};}
