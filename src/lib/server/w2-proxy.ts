@@ -144,6 +144,7 @@ export function resolveW2BackendPath(segments: string[], method: string): string
   const [root, brandId, resource, resourceId, subresource] = segments;
   if (root !== "brands" || !brandId || !uuid.test(brandId)) return null;
   if (resource === "orders" && segments.length === 3 && method === "GET") return `/api/v1/brands/${brandId}/orders`;
+  if (resource === "orders" && resourceId && uuid.test(resourceId) && segments.length === 4 && method === "GET") return `/api/v1/brands/${brandId}/orders/${resourceId}`;
   if (resource === "access" && segments.length === 3 && method === "GET") return `/api/v1/brands/${brandId}/access`;
   if (resource === "access" && resourceId === "team" && segments.length === 4 && method === "GET") return `/api/v1/brands/${brandId}/access/team`;
   if (resource === "access" && resourceId === "team-v2" && segments.length === 4 && method === "GET") return `/api/v1/brands/${brandId}/access/team-v2`;
