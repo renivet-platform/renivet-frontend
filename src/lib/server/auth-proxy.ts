@@ -55,7 +55,10 @@ export function isValidChallengeId(value: string | undefined): boolean {
 function isSameOriginRequest(request: Request): boolean {
   const origin = request.headers.get("origin");
   const fetchSite = request.headers.get("sec-fetch-site");
-  if (!origin || fetchSite !== "same-origin") return false;
+  // Chromium may omit Sec-Fetch-Site for same-origin programmatic fetches.
+  // Keep the exact Origin validation mandatory; reject an explicitly
+  // cross-site value while allowing an absent metadata header.
+  if (!origin || (fetchSite !== null && fetchSite !== "same-origin")) return false;
   try {
     // App Platform terminates HTTPS before forwarding to Next.js. The internal
     // request URL may therefore differ from the public browser-facing origin.

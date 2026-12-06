@@ -231,7 +231,11 @@ function readSessionCookie(cookieHeader: string | null): string | null {
 
 export function isSameOriginMutation(request: Request): boolean {
   const origin = request.headers.get("origin");
-  if (!origin || request.headers.get("sec-fetch-site") !== "same-origin") return false;
+  // Some Chromium fetches omit Sec-Fetch-Site for same-origin programmatic
+  // requests. The exact Origin check below remains mandatory; when the
+  // metadata header is present it must still assert same-origin.
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (!origin || (fetchSite !== null && fetchSite !== "same-origin")) return false;
   try {
     // DigitalOcean terminates HTTPS upstream, so request.url may use an
     // internal host. Trust only the explicitly configured public origin.
