@@ -147,6 +147,7 @@ export function resolveW2BackendPath(segments: string[], method: string): string
   const [root, brandId, resource, resourceId, subresource] = segments;
   if (root !== "brands" || !brandId || !uuid.test(brandId)) return null;
   if (resource === "orders" && segments.length === 3 && method === "GET") return `/api/v1/brands/${brandId}/orders`;
+  if (resource === "orders" && resourceId && uuid.test(resourceId) && segments.length === 4 && method === "GET") return `/api/v1/brands/${brandId}/orders/${resourceId}`;
   if (resource === "access" && segments.length === 3 && method === "GET") return `/api/v1/brands/${brandId}/access`;
   if (resource === "access" && resourceId === "team" && segments.length === 4 && method === "GET") return `/api/v1/brands/${brandId}/access/team`;
   if (resource === "access" && resourceId === "team-v2" && segments.length === 4 && method === "GET") return `/api/v1/brands/${brandId}/access/team-v2`;
@@ -234,7 +235,11 @@ function readSessionCookie(cookieHeader: string | null): string | null {
 
 export function isSameOriginMutation(request: Request): boolean {
   const origin = request.headers.get("origin");
-  if (!origin || request.headers.get("sec-fetch-site") !== "same-origin") return false;
+  // Some Chromium fetches omit Sec-Fetch-Site for same-origin programmatic
+  // requests. The exact Origin check below remains mandatory; when the
+  // metadata header is present it must still assert same-origin.
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (!origin || (fetchSite !== null && fetchSite !== "same-origin")) return false;
   try {
     // DigitalOcean terminates HTTPS upstream, so request.url may use an
     // internal host. Trust only the explicitly configured public origin.
