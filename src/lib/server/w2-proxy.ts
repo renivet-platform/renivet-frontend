@@ -49,7 +49,10 @@ export function resolveW2BackendPath(segments: string[], method: string): string
   if (segments[0] === "checkout" && segments[1] === "buy-now" && segments.length === 2 && method === "POST") return "/api/v1/checkout/buy-now";
   if (segments[0] === "checkout" && segments[1] === "quotes" && segments.length === 2 && method === "POST") return "/api/v1/checkout/quotes";
   if (segments[0] === "checkout" && segments[1] === "quotes" && segments[2] === "v2" && segments.length === 3 && method === "POST") return "/api/v1/checkout/quotes/v2";
+  if (segments[0] === "checkout" && segments[1] === "quotes" && segments.length === 3 && uuid.test(segments[2]!) && method === "GET") return "/api/v1/checkout/quotes/" + segments[2];
   if (segments[0] === "checkout" && segments[1] === "cod" && segments.length === 2 && method === "POST") return "/api/v1/checkout/cod";
+  if (segments[0] === "checkout" && segments[1] === "payment-attempts" && segments.length === 2 && method === "POST") return "/api/v1/checkout/payment-attempts";
+  if (segments[0] === "checkout" && segments[1] === "payment-attempts" && segments.length === 3 && uuid.test(segments[2]!) && method === "GET") return "/api/v1/checkout/payment-attempts/" + segments[2];
   if (segments[0] === "admin" && segments[1] === "commercial-rules" && segments.length === 2 && (method === "GET" || method === "POST")) return "/api/v1/admin/commercial-rules";
   if (segments[0] === "admin" && segments[1] === "orders") {
     if (segments.length === 2 && method === "GET") return "/api/v1/admin/orders";

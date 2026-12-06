@@ -9,11 +9,12 @@ test("REN2-117 operations routes retain all five source screen IDs", () => {
   for (const screen of ["AD-05", "AD-06", "AD-09", "AD-19", "AD-20"]) assert.ok(source.includes(`id: "${screen}"`), screen);
 });
 
-test("REN2-117 operations routes avoid fake decision controls and data", () => {
-  assert.doesNotMatch(source, /<fieldset|<table|<button/);
-  assert.doesNotMatch(source, /w2Request\(|persisted|verified/);
+test("REN2-117 operations routes use permissioned live queue controls", () => {
+  assert.match(source, /<table/);
+  assert.match(source, /<button/);
+  assert.match(source, /w2Request/);
   assert.match(source, /href="\/operations"/);
-  assert.match(source, /Continue in Operations/);
+  assert.match(source, /Live records/);
 });
 
 test("REN2-117 operations route keeps responsive layout and accessible headings", () => {
